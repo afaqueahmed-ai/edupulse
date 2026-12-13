@@ -97,7 +97,7 @@ button.badge{cursor:pointer}
 .hero p{color:#c7d2fe;max-width:620px;margin:12px 0 0;font-size:16px}
 .hero .tag{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:600;margin-bottom:16px}
 .searchcard{margin-top:-62px;position:relative;z-index:2}
-.searchrow{display:grid;grid-template-columns:1.2fr .8fr 1fr auto;gap:12px;align-items:end}
+.searchrow{display:grid;grid-template-columns:1.3fr .8fr .9fr .9fr auto;gap:12px;align-items:end}
 .samples{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
 .sample{border:1px dashed #a5b4fc;background:var(--brand-soft);color:var(--brand-d);border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px;cursor:pointer}
 .sample:hover{background:#e0e7ff}
@@ -241,6 +241,11 @@ const initials = n => String(n).trim().split(/\s+/).slice(0, 2).map(w => w[0] ||
 const alnum = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const norm = s => String(s || '').trim().toLowerCase();
 
+const CLASSES = ['Nursery', 'KG', 'KG1', 'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5', 'Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10'];
+const MAX_ROLL = 60;
+const rollStr = n => String(n).padStart(3, '0');
+const byClassRoll = (a, b) => (CLASSES.indexOf(a.className) - CLASSES.indexOf(b.className)) || (parseInt(a.roll, 10) - parseInt(b.roll, 10));
+
 function isoDate(offsetDays = 0){
   const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + offsetDays);
   const m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
@@ -297,7 +302,7 @@ function assertAdmin(academyId){
 /* ==========================================================================
    2. STORAGE ENGINE (localStorage). Swap this + DataService for Supabase.
    ========================================================================== */
-const LS_KEY = 'edupulse.v1';
+const LS_KEY = 'edupulse.v2';
 const Engine = {
   db: null,
   load(){ try{ const raw = localStorage.getItem(LS_KEY); if (raw){ const d = JSON.parse(raw); if (d && d.academies){ this.db = d; return true; } } }catch(e){} return false; },
@@ -315,14 +320,15 @@ async function buildSeed(){
   const S = (id, ac, roll, name, father, cls, sec, phone, fee, status) =>
     ({id, academyId:ac, roll, name, father, className:cls, section:sec, phone, fee, feeStatus:status, paidAt: status === 'Paid' ? isoDate(-3) : null, createdAt:isoDate(-60)});
   const students = [
-    S('stu_101', A1, 'ACA-101', 'Ayesha Khan',     'Imran Khan',        'Class 9',  'A', '923001234567', 4500, 'Paid'),
-    S('stu_102', A1, 'ACA-102', 'Hamza Ali',       'Muhammad Ali Raza', 'Class 9',  'A', '923211234568', 4500, 'Unpaid'),
-    S('stu_103', A1, 'ACA-103', 'Fatima Noor',     'Noor Muhammad',     'Class 10', 'B', '923331234569', 5500, 'Unpaid'),
-    S('stu_104', A1, 'ACA-104', 'Usman Tariq',     'Tariq Mehmood',     'Class 10', 'B', '923451234570', 5500, 'Paid'),
-    S('stu_105', A1, 'ACA-105', 'Zainab Siddiqui', 'Siddique Ahmed',    '1st Year', 'A', '923121234571', 7000, 'Unpaid'),
-    S('stu_201', A2, 'ANC-201', 'Bilal Hussain',   'Hussain Baksh',     'Class 8',  'A', '923001112233', 3500, 'Paid'),
-    S('stu_202', A2, 'ANC-202', 'Maryam Javed',    'Javed Iqbal',       'Class 8',  'A', '923014445566', 3500, 'Unpaid'),
-    S('stu_203', A2, 'ANC-203', 'Saad Qureshi',    'Rashid Qureshi',    'Class 7',  'B', '923335557788', 3000, 'Unpaid')
+    S('stu_101', A1, '001', 'Ayesha Khan',     'Imran Khan',        'Class 9',  'A', '923001234567', 4500, 'Paid'),
+    S('stu_102', A1, '002', 'Hamza Ali',       'Muhammad Ali Raza', 'Class 9',  'A', '923211234568', 4500, 'Unpaid'),
+    S('stu_103', A1, '001', 'Fatima Noor',     'Noor Muhammad',     'Class 10', 'B', '923331234569', 5500, 'Unpaid'),
+    S('stu_104', A1, '002', 'Usman Tariq',     'Tariq Mehmood',     'Class 10', 'B', '923451234570', 5500, 'Paid'),
+    S('stu_105', A1, '001', 'Zainab Siddiqui', 'Siddique Ahmed',    'Class 8', 'A', '923121234571', 4000, 'Unpaid'),
+    S('stu_201', A2, '001', 'Bilal Hussain',   'Hussain Baksh',     'Class 8',  'A', '923001112233', 3500, 'Paid'),
+    S('stu_202', A2, '002', 'Maryam Javed',    'Javed Iqbal',       'Class 8',  'A', '923014445566', 3500, 'Unpaid'),
+    S('stu_203', A2, '001', 'Saad Qureshi',    'Rashid Qureshi',    'Class 7',  'B', '923335557788', 3000, 'Unpaid'),
+    S('stu_204', A2, '001', 'Hira Aslam',      'Aslam Pervaiz',     'Nursery',  'A', '923028889900', 2500, 'Unpaid')
   ];
   const R = (st, ac, subject, title, obtained, total, ago) => ({id:uid('res'), academyId:ac, studentId:st, subject, title, obtained, total, date:isoDate(-ago)});
   const results = [
@@ -341,7 +347,7 @@ async function buildSeed(){
     A(A1, 'Class 10', 'B', 'Viva', 'Chemistry Practical Viva', 'Oral viva on titration and salt analysis. Bring your practical notebook.', 4),
     A(A1, 'Class 10', 'B', 'Homework', 'English Essay: My Hero', 'Write a 300-word essay with an introduction, three body paragraphs and a conclusion.', -1),
     A(A1, 'Class 10', 'B', 'Project', 'Biology Leaf Chart', 'Collect and label 10 different leaves on a chart paper with their scientific names.', 10),
-    A(A1, '1st Year', 'A', 'Quiz', 'Cell Biology MCQs', '25 MCQs from Chapter 1 (Cell Biology). Time allowed: 30 minutes.', 3),
+    A(A1, 'Class 8', 'A', 'Quiz', 'Cell Biology MCQs', '25 MCQs from Chapter 1 (Cell Biology). Time allowed: 30 minutes.', 3),
     A(A2, 'Class 8', 'A', 'Homework', 'Fractions Worksheet', 'Complete the worksheet given in class, pages 14 and 15.', 2),
     A(A2, 'Class 8', 'A', 'Project', 'Solar System Model', 'Make a model of the solar system using recycled materials.', 9),
     A(A2, 'Class 7', 'B', 'Quiz', 'Urdu Grammar Quiz', 'Quiz on Ism, Fail and Harf. Revise your notes.', 6)
@@ -364,13 +370,14 @@ const DataService = {
     return Engine.db.academies.map(a => ({id:a.id, name:a.name, code:a.code, city:a.city || ''}));
   },
   async sampleRolls(academyId, n = 3){
-    return Engine.db.students.filter(s => s.academyId === academyId).slice(0, n).map(s => s.roll);
+    return Engine.db.students.filter(s => s.academyId === academyId).slice(0, n).map(s => ({className:s.className, roll:s.roll}));
   },
-  async lookupStudent(academyId, roll){
+  async lookupStudent(academyId, className, roll){
     const a = Engine.db.academies.find(x => x.id === academyId);
     if (!a) return null;
-    const key = alnum(roll);
-    const s = Engine.db.students.find(x => x.academyId === academyId && alnum(x.roll) === key);
+    const key = parseInt(String(roll || '').replace(/\D/g, ''), 10);
+    if (!Number.isFinite(key)) return null;
+    const s = Engine.db.students.find(x => x.academyId === academyId && x.className === className && parseInt(x.roll, 10) === key);
     if (!s) return null;
     const results = Engine.db.results.filter(r => r.studentId === s.id).sort((x, y) => y.date.localeCompare(x.date));
     const assignments = Engine.db.assignments
@@ -418,15 +425,19 @@ const DataService = {
 
   /* ---------- admin writes ---------- */
   _validateStudent(academyId, d, ignoreId){
-    const roll = String(d.roll || '').trim(), name = String(d.name || '').trim(), father = String(d.father || '').trim();
+    const rollRaw = String(d.roll || '').trim(), name = String(d.name || '').trim(), father = String(d.father || '').trim();
     const className = String(d.className || '').trim(), section = String(d.section || '').trim();
     const phone = normalizePhone(d.phone), fee = Number(d.fee);
-    if (!roll || !name || !father || !className || !section) throw new Error('Please fill in all required student fields.');
+    if (!rollRaw || !name || !father || !className || !section) throw new Error('Please fill in all required student fields.');
+    if (!CLASSES.includes(className)) throw new Error('Please select a valid class.');
+    const rollNum = /^\d{1,3}$/.test(rollRaw) ? parseInt(rollRaw, 10) : NaN;
+    if (!(rollNum >= 1 && rollNum <= MAX_ROLL)) throw new Error('Roll number must be between 001 and 060.');
+    const roll = rollStr(rollNum);
     if (phone.length < 11 || phone.length > 14) throw new Error('Enter a valid WhatsApp number, e.g. 923001234567.');
     if (!Number.isFinite(fee) || fee < 0) throw new Error('Monthly fee must be a valid amount.');
     if (!['Paid','Unpaid'].includes(d.feeStatus)) throw new Error('Fee status must be Paid or Unpaid.');
-    if (Engine.db.students.some(s => s.academyId === academyId && s.id !== ignoreId && alnum(s.roll) === alnum(roll)))
-      throw new Error('Roll number ' + roll + ' already exists in this academy.');
+    if (Engine.db.students.some(s => s.academyId === academyId && s.id !== ignoreId && s.className === className && parseInt(s.roll, 10) === rollNum))
+      throw new Error('Roll number ' + roll + ' is already taken in ' + className + '.');
     return {roll, name, father, className, section, phone, fee:Math.round(fee), feeStatus:d.feeStatus};
   },
   async addStudent(academyId, d){
@@ -516,7 +527,7 @@ const DataService = {
 const ST = {
   route:'portal', tab:'overview',
   academies:[],
-  portal:{academyId:null, code:'', roll:'', samples:[], result:null, error:'', typeFilter:'All'},
+  portal:{academyId:null, code:'', className:'', roll:'', samples:[], result:null, error:'', typeFilter:'All'},
   adm:null,
   f:{fee:'all', studentQ:'', resultQ:'', asgType:'All'},
   modal:null, loginMode:'login', confirmResolve:null
@@ -611,14 +622,16 @@ function renderTopbar(){
 function portalView(){
   const p = ST.portal;
   const opts = ST.academies.map(a => '<option value="' + esc(a.id) + '"' + (a.id === p.academyId ? ' selected' : '') + '>' + esc(a.name) + (a.city ? ' — ' + esc(a.city) : '') + '</option>').join('');
-  const samples = p.samples.map(r => '<button type="button" class="sample" data-action="sample" data-roll="' + esc(r) + '">' + esc(r) + '</button>').join('');
+  const copts = '<option value="">Select class</option>' + CLASSES.map(c => '<option' + (c === p.className ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+  const samples = p.samples.map(r => '<button type="button" class="sample" data-action="sample" data-cls="' + esc(r.className) + '" data-roll="' + esc(r.roll) + '">' + esc(r.className) + ' · ' + esc(r.roll) + '</button>').join('');
   return '<section class="hero"><div class="wrap"><span class="tag">' + icon('eye', 14) + 'Read-only Student &amp; Parent Portal</span>' +
     '<h1>Track fees, results and homework in one place.</h1>' +
     '<p>Select your academy, enter the student roll number and see the latest fee status, exam results and upcoming assignments instantly.</p></div></section>' +
     '<div class="wrap searchcard"><form class="card pad" data-form="portal"><div class="searchrow">' +
       '<div class="field"><label for="p-ac">Academy</label><select id="p-ac" class="input" data-input="portal-academy">' + opts + '</select></div>' +
       '<div class="field"><label for="p-code">…or Academy Code</label><input id="p-code" class="input" data-input="portal-code" placeholder="e.g. BFA" value="' + esc(p.code) + '" autocomplete="off" maxlength="8"></div>' +
-      '<div class="field"><label for="p-roll">Student Roll Number</label><input id="p-roll" class="input" data-input="portal-roll" placeholder="e.g. ACA-101" value="' + esc(p.roll) + '" autocomplete="off"></div>' +
+      '<div class="field"><label for="p-class">Class / Batch</label><select id="p-class" class="input" data-input="portal-class">' + copts + '</select></div>' +
+      '<div class="field"><label for="p-roll">Roll Number</label><input id="p-roll" class="input" data-input="portal-roll" placeholder="e.g. 001" inputmode="numeric" maxlength="3" value="' + esc(p.roll) + '" autocomplete="off"></div>' +
       '<button class="btn primary" type="submit">' + icon('search') + 'View Student</button></div>' +
       '<div class="samples"><span class="hint">Try a sample roll number:</span>' + (samples || '<span class="hint">No students enrolled yet.</span>') + '</div>' +
       (p.error ? '<div class="notice">' + esc(p.error) + '</div>' : '') + '</form></div>' +
@@ -677,9 +690,10 @@ async function doPortalSearch(){
     academyId = a.id; p.academyId = a.id; await refreshSamples();
   }
   if (!academyId){ p.error = 'Please select an academy.'; render(); return; }
+  if (!p.className){ p.error = 'Please select the class / batch.'; render(); return; }
   if (!p.roll.trim()){ p.error = 'Please enter a student roll number.'; render(); return; }
-  const r = await DataService.lookupStudent(academyId, p.roll);
-  if (!r){ p.error = 'No student with roll number "' + p.roll.trim() + '" was found in this academy.'; render(); return; }
+  const r = await DataService.lookupStudent(academyId, p.className, p.roll);
+  if (!r){ p.error = 'No student with roll number "' + p.roll.trim() + '" was found in ' + p.className + ' of this academy.'; render(); return; }
   p.result = r; p.typeFilter = 'All'; render();
   const el = $('#portalResult'); if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
 }
@@ -698,17 +712,17 @@ const stuById = id => ST.adm.students.find(s => s.id === id);
 
 /* ---------- WhatsApp message builders ---------- */
 function reminderMsg(s){
-  return 'Assalam-o-Alaikum! Dear Parent,\n\nThis is a gentle reminder from ' + ST.adm.academy.name + ' that the ' + monthLabel() + ' fee of ' + s.name + ' (Roll No: ' + s.roll + ') is still pending.\n\nPending Fee: ' + pkr(s.fee) + '\n\nKindly clear the dues at your earliest convenience. If you have already paid, please ignore this message. JazakAllah Khair.';
+  return 'Assalam-o-Alaikum! Dear Parent,\n\nThis is a gentle reminder from ' + ST.adm.academy.name + ' that the ' + monthLabel() + ' fee of ' + s.name + ' (' + s.className + ', Roll No: ' + s.roll + ') is still pending.\n\nPending Fee: ' + pkr(s.fee) + '\n\nKindly clear the dues at your earliest convenience. If you have already paid, please ignore this message. JazakAllah Khair.';
 }
 function resultMsg(s, r){
   const pc = pctOf(r);
-  return 'Assalam-o-Alaikum! Dear Parent,\n\nResult update from ' + ST.adm.academy.name + ':\n\nStudent: ' + s.name + ' (Roll No: ' + s.roll + ')\nSubject: ' + r.subject + ' — ' + r.title + '\nDate: ' + fmtDate(r.date) + '\nMarks: ' + num(r.obtained) + '/' + num(r.total) + ' (' + num(pc) + '%, Grade ' + gradeOf(pc) + ')\n\nKeep up the good work!';
+  return 'Assalam-o-Alaikum! Dear Parent,\n\nResult update from ' + ST.adm.academy.name + ':\n\nStudent: ' + s.name + ' (' + s.className + ', Roll No: ' + s.roll + ')\nSubject: ' + r.subject + ' — ' + r.title + '\nDate: ' + fmtDate(r.date) + '\nMarks: ' + num(r.obtained) + '/' + num(r.total) + ' (' + num(pc) + '%, Grade ' + gradeOf(pc) + ')\n\nKeep up the good work!';
 }
 function allResultsMsg(s){
   const rs = ST.adm.results.filter(r => r.studentId === s.id).slice(0, 6);
   const lines = rs.map(r => '• ' + r.subject + ' (' + r.title + '): ' + num(r.obtained) + '/' + num(r.total) + ' — ' + num(pctOf(r)) + '%, ' + gradeOf(pctOf(r))).join('\n');
   const avg = rs.reduce((a, r) => a + pctOf(r), 0) / rs.length;
-  return 'Assalam-o-Alaikum! Dear Parent,\n\nLatest results of ' + s.name + ' (Roll No: ' + s.roll + ') from ' + ST.adm.academy.name + ':\n\n' + lines + '\n\nAverage: ' + num(avg) + '% (Grade ' + gradeOf(avg) + ')';
+  return 'Assalam-o-Alaikum! Dear Parent,\n\nLatest results of ' + s.name + ' (' + s.className + ', Roll No: ' + s.roll + ') from ' + ST.adm.academy.name + ':\n\n' + lines + '\n\nAverage: ' + num(avg) + '% (Grade ' + gradeOf(avg) + ')';
 }
 const waBtn = (href, label, cls = 'wa sm') => '<a class="btn ' + cls + '" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + icon('wa', 16) + label + '</a>';
 
@@ -745,7 +759,7 @@ function overviewTab(){
   const cw = Object.keys(groups).sort().map(k => { const g = groups[k], pc = g.t ? Math.round(g.c / g.t * 100) : 0; return '<div class="row"><b>' + esc(k) + '</b><div class="prog"><i style="width:' + pc + '%"></i></div><span class="hint">' + pc + '%</span></div>'; }).join('');
 
   const upcoming = active.slice(0, 5).map(a => { const d = dueInfo(a.dueDate); return '<div class="li"><div class="l"><b>' + esc(a.title) + '</b><span>' + esc(a.className) + ' · ' + esc(a.section) + '</span></div><div style="text-align:right">' + typeBadge(a.type) + '<div style="margin-top:4px">' + badge(d.label, d.cls) + '</div></div></div>'; }).join('');
-  const pendList = unpaid.slice(0, 5).map(s => '<div class="li"><div class="l"><b>' + esc(s.name) + '</b><span>' + esc(s.roll) + ' · ' + pkr(s.fee) + '</span></div>' + waBtn(waLink(s.phone, reminderMsg(s)), 'Remind') + '</div>').join('');
+  const pendList = unpaid.slice(0, 5).map(s => '<div class="li"><div class="l"><b>' + esc(s.name) + '</b><span>' + esc(s.className) + ' · Roll ' + esc(s.roll) + ' · ' + pkr(s.fee) + '</span></div>' + waBtn(waLink(s.phone, reminderMsg(s)), 'Remind') + '</div>').join('');
 
   return '<div class="grid g4">' +
     stat('Total Enrolled Students', students.length, 'users', 'indigo', paid.length + ' paid · ' + unpaid.length + ' unpaid') +
@@ -762,7 +776,7 @@ function overviewTab(){
 /* ---------- Students & Fees ---------- */
 function filteredStudents(){
   const q = norm(ST.f.studentQ);
-  return ST.adm.students.filter(s => {
+  return ST.adm.students.slice().sort(byClassRoll).filter(s => {
     if (ST.f.fee === 'paid' && s.feeStatus !== 'Paid') return false;
     if (ST.f.fee === 'unpaid' && s.feeStatus === 'Paid') return false;
     return !q || [s.roll, s.name, s.father, s.className, s.section, s.phone].some(v => norm(v).includes(q));
@@ -795,23 +809,23 @@ function studentList(){
         '</div></td></tr>';
     }).join('') + '</tbody></table>';
 }
-function nextRoll(){
-  let best = null;
-  ST.adm.students.forEach(s => { const m = /^(.*?)(\d+)$/.exec(s.roll); if (m && (!best || +m[2] > best.n)) best = {p:m[1], n:+m[2], w:m[2].length}; });
-  return best ? best.p + String(best.n + 1).padStart(best.w, '0') : ST.adm.academy.code + '-101';
+function nextRoll(className){
+  const used = new Set(ST.adm.students.filter(s => s.className === className).map(s => parseInt(s.roll, 10)));
+  for (let n = 1; n <= MAX_ROLL; n++) if (!used.has(n)) return rollStr(n);
+  return '';
 }
 function studentFormModal(id){
   const s = id ? stuById(id) : null;
-  const v = s || {roll:nextRoll(), name:'', father:'', className:'', section:'', phone:'', fee:'', feeStatus:'Unpaid'};
+  const v = s || {roll:'', name:'', father:'', className:'', section:'', phone:'', fee:'', feeStatus:'Unpaid'};
   const classes = [...new Set(ST.adm.students.map(x => x.className))].map(c => '<option value="' + esc(c) + '">').join('');
   const sections = [...new Set(ST.adm.students.map(x => x.section))].map(c => '<option value="' + esc(c) + '">').join('');
   openModal('<div class="mh"><h3>' + (s ? 'Edit student' : 'Enroll new student') + '</h3><button class="btn ghost icon" data-action="close-modal" aria-label="Close">' + icon('x') + '</button></div>' +
     '<form data-form="student" data-id="' + esc(id || '') + '"><div class="mb"><div class="formgrid" style="grid-template-columns:1fr 1fr">' +
-    '<div class="field"><label>Roll Number *</label><input class="input" name="roll" required value="' + esc(v.roll) + '"></div>' +
+    '<div class="field"><label>Roll Number *</label><input class="input" name="roll" required inputmode="numeric" maxlength="3" placeholder="001" value="' + esc(v.roll) + '"><span class="hint">001 to 060, unique within the class.</span></div>' +
     '<div class="field"><label>Student Name *</label><input class="input" name="name" required value="' + esc(v.name) + '" placeholder="Full name"></div>' +
     '<div class="field"><label>Father\'s Name *</label><input class="input" name="father" required value="' + esc(v.father) + '"></div>' +
     '<div class="field"><label>Parent WhatsApp Number *</label><input class="input" name="phone" required inputmode="tel" value="' + esc(v.phone) + '" placeholder="923001234567"><span class="hint">Country code first, no + or spaces.</span></div>' +
-    '<div class="field"><label>Class / Batch *</label><input class="input" name="className" list="dl-class" required value="' + esc(v.className) + '" placeholder="Class 9"><datalist id="dl-class">' + classes + '</datalist></div>' +
+    '<div class="field"><label>Class / Batch *</label><select class="input" name="className" required><option value="">Select class</option>' + CLASSES.map(c => '<option' + (c === v.className ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></div>' +
     '<div class="field"><label>Section *</label><input class="input" name="section" list="dl-sec" required value="' + esc(v.section) + '" placeholder="A"><datalist id="dl-sec">' + sections + '</datalist></div>' +
     '<div class="field"><label>Monthly Fee (PKR) *</label><input class="input" name="fee" type="number" min="0" step="50" required value="' + esc(v.fee) + '"></div>' +
     '<div class="field"><label>Fee Status</label><select class="input" name="feeStatus"><option' + (v.feeStatus === 'Unpaid' ? ' selected' : '') + '>Unpaid</option><option' + (v.feeStatus === 'Paid' ? ' selected' : '') + '>Paid</option></select></div>' +
@@ -821,7 +835,7 @@ function studentFormModal(id){
 /* ---------- Results ---------- */
 function resultsTab(){
   const {students} = ST.adm;
-  const opts = students.map(s => '<option value="' + esc(s.id) + '">' + esc(s.roll) + ' — ' + esc(s.name) + ' (' + esc(s.className) + '-' + esc(s.section) + ')</option>').join('');
+  const opts = students.slice().sort(byClassRoll).map(s => '<option value="' + esc(s.id) + '">' + esc(s.className) + '-' + esc(s.section) + ' · ' + esc(s.roll) + ' — ' + esc(s.name) + '</option>').join('');
   const subjects = ['Mathematics','Physics','Chemistry','Biology','English','Urdu','Computer Science','Islamiat','Pakistan Studies','Science'].map(x => '<option value="' + x + '">').join('');
   return '<div class="card pad"><h3 style="margin-bottom:14px">Upload test / exam result</h3>' + (students.length ?
     '<form data-form="result"><div class="formgrid">' +
@@ -844,7 +858,7 @@ function resultList(){
   return '<table class="tbl"><thead><tr><th>Date</th><th>Student</th><th>Subject / Test</th><th>Marks</th><th>%</th><th>Grade</th><th>Actions</th></tr></thead><tbody>' +
     list.map(r => {
       const s = stuById(r.studentId), pc = pctOf(r), tone = toneOf(pc);
-      return '<tr><td data-label="Date">' + fmtDate(r.date) + '</td><td data-label="Student"><div class="person"><b>' + esc(s.name) + '</b><span>' + esc(s.roll) + '</span></div></td>' +
+      return '<tr><td data-label="Date">' + fmtDate(r.date) + '</td><td data-label="Student"><div class="person"><b>' + esc(s.name) + '</b><span>' + esc(s.className) + ' · Roll ' + esc(s.roll) + '</span></div></td>' +
         '<td data-label="Test"><div class="person"><b>' + esc(r.subject) + '</b><span>' + esc(r.title) + '</span></div></td><td data-label="Marks"><b>' + num(r.obtained) + ' / ' + num(r.total) + '</b></td>' +
         '<td data-label="%">' + num(pc) + '%</td><td data-label="Grade">' + badge(gradeOf(pc), tone) + '</td>' +
         '<td class="acts-td"><div class="acts">' + waBtn(waLink(s.phone, resultMsg(s, r)), 'Share Result on WhatsApp') +
@@ -856,7 +870,7 @@ function resultList(){
 function assignmentsTab(){
   const combos = [], seen = {};
   ST.adm.students.forEach(s => { const k = s.className + '|' + s.section; if (!seen[k]){ seen[k] = 1; combos.push(s); } });
-  combos.sort((a, b) => (a.className + a.section).localeCompare(b.className + b.section));
+  combos.sort((a, b) => (CLASSES.indexOf(a.className) - CLASSES.indexOf(b.className)) || a.section.localeCompare(b.section));
   const f = ST.f.asgType, list = ST.adm.assignments.filter(a => f === 'All' || a.type === f);
   const counts = t => t === 'All' ? ST.adm.assignments.length : ST.adm.assignments.filter(a => a.type === t).length;
   const form = combos.length ?
@@ -940,7 +954,7 @@ async function handleAction(el){
     case 'confirm-yes': { const r = ST.confirmResolve; ST.confirmResolve = null; ST.modal = null; $('#modalRoot').innerHTML = ''; if (r) r(true); return; }
     case 'confirm-no': closeModal(); return;
     case 'logout': DataService.logout(); ST.adm = null; ST.route = 'portal'; render(); window.scrollTo({top:0}); toast('Signed out successfully.', 'info'); return;
-    case 'sample': ST.portal.roll = el.dataset.roll; ST.portal.code = ''; await doPortalSearch(); return;
+    case 'sample': ST.portal.className = el.dataset.cls; ST.portal.roll = el.dataset.roll; ST.portal.code = ''; await doPortalSearch(); return;
     case 'portal-type': ST.portal.typeFilter = el.dataset.type; $('#portalResult').innerHTML = portalResult(); return;
     case 'tab': ST.tab = el.dataset.tab; render(); return;
     case 'fee-filter': ST.f.fee = el.dataset.k; refreshTab(); return;
@@ -978,10 +992,16 @@ document.addEventListener('input', e => {
   if (!k) return;
   if (k === 'portal-code') ST.portal.code = t.value;
   else if (k === 'portal-roll') ST.portal.roll = t.value;
+  else if (k === 'portal-class') ST.portal.className = t.value;
   else if (k === 'student-q'){ ST.f.studentQ = t.value; $('#stList').innerHTML = studentList(); }
   else if (k === 'result-q'){ ST.f.resultQ = t.value; $('#resList').innerHTML = resultList(); }
 });
 document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.name === 'className' && t.form && t.form.dataset.form === 'student' && !t.form.dataset.id){
+    const rf = t.form.elements.roll; if (rf) rf.value = t.value ? nextRoll(t.value) : '';
+    if (rf && t.value && !rf.value) toast('This class already has 60 students.', 'error');
+  }
   if (e.target.dataset && e.target.dataset.input === 'portal-academy'){
     ST.portal.academyId = e.target.value; ST.portal.code = ''; ST.portal.result = null; ST.portal.error = '';
     await refreshSamples(); render();

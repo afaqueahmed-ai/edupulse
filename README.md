@@ -10,10 +10,10 @@ Demo staff logins (click **Staff / Academy Login**):
 
 | Academy | Password | Sample rolls |
 |---|---|---|
-| Bright Future Academy | `admin123` | ACA-101 … ACA-105 |
-| Al-Noor Coaching Center | `noor123` | ANC-201 … ANC-203 |
+| Bright Future Academy | `admin123` | Class 9 · 001, Class 9 · 002, Class 10 · 001 |
+| Al-Noor Coaching Center | `noor123` | Class 8 · 001, Class 7 · 001, Nursery · 001 |
 
-You can also register a new academy from the login dialog. Each academy has its own isolated students, fees, results and assignments. **Settings → Reset Demo Data** restores the samples.
+You can also register a new academy from the login dialog. Classes are Nursery, KG, KG1 and Class 1 to Class 10. Roll numbers run from 001 to 060 inside each class, so the portal asks for academy, class and roll number. Each academy has its own isolated students, fees, results and assignments. **Settings → Reset Demo Data** restores the samples.
 
 ## Deploy for free
 
@@ -37,7 +37,7 @@ All UI code talks only to the `DataService` object in `index.html`. Its function
 
 1. Create a free project at supabase.com.
 2. Open **SQL Editor**, paste all of `supabase-schema.sql` and run it. This creates the tables, RLS policies and two functions:
-   - `get_student_portal(code, roll)` is the only thing anonymous visitors can call. It returns the student profile, results and the assignments for the student's own class and section, and never returns the parent's phone number or fee amount.
+   - `get_student_portal(code, class, roll)` is the only thing anonymous visitors can call. It returns the student profile, results and the assignments for the student's own class and section, and never returns the parent's phone number or fee amount.
    - `create_academy(name, code, city)` lets a signed-in user create an academy and become its admin.
 3. **Authentication → Providers**: keep Email enabled. Each academy owner signs up with email and password. This replaces the demo password check. (For quick testing, turn off "Confirm email".)
 4. Add the client to `index.html` before the main script and put your keys in (Project Settings → API; the anon key is safe to expose because RLS protects the data):
@@ -54,7 +54,7 @@ All UI code talks only to the `DataService` object in `index.html`. Its function
 | DataService | Supabase |
 |---|---|
 | `listAcademiesPublic()` | `sb.from('academies').select('id,name,code,city')` |
-| `lookupStudent(academyId, roll)` | `sb.rpc('get_student_portal', {p_academy_code: code, p_roll_no: roll})` |
+| `lookupStudent(academyId, className, roll)` | `sb.rpc('get_student_portal', {p_academy_code: code, p_class_name: className, p_roll_no: roll})` |
 | `login(email, password)` | `sb.auth.signInWithPassword({email, password})` |
 | `registerAcademy(...)` | `sb.auth.signUp(...)` then `sb.rpc('create_academy', {...})` |
 | `listStudents(id)` | `sb.from('students').select('*').eq('academy_id', id)` |

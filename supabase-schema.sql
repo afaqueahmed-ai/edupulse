@@ -23,17 +23,17 @@ create table public.academy_staff (
 create table public.students (
   id               uuid primary key default gen_random_uuid(),
   academy_id       uuid not null references public.academies(id) on delete cascade,
-  roll_no          text not null,
+  roll_no          text not null check (roll_no ~ '^(00[1-9]|0[1-5][0-9]|060)$'),   -- 001 to 060 within a class
   full_name        text not null,
   father_name      text not null,
-  class_name       text not null,
+  class_name       text not null check (class_name in ('Nursery','KG','KG1','Class 1','Class 2','Class 3','Class 4','Class 5','Class 6','Class 7','Class 8','Class 9','Class 10')),
   section          text not null,
   parent_whatsapp  text not null,
   monthly_fee      integer not null check (monthly_fee >= 0),
   fee_status       text not null default 'unpaid' check (fee_status in ('paid','unpaid')),
   paid_at          timestamptz,
   created_at       timestamptz not null default now(),
-  unique (academy_id, roll_no),
+  unique (academy_id, class_name, roll_no),
   unique (id, academy_id)                      -- lets child tables prove same-academy ownership
 );
 
@@ -108,14 +108,14 @@ end $$;
 grant execute on function public.create_academy(text, text, text) to authenticated;
 
 -- Read-only public portal: returns ONLY what a parent should see (no phone number, no fee amount).
-create or replace function public.get_student_portal(p_academy_code text, p_roll_no text)
+create or replace function public.get_student_portal(p_academy_code text, p_class_name text, p_roll_no text)
 returns jsonb language plpgsql stable security definer set search_path = public as $$
 declare a public.academies%rowtype; s public.students%rowtype;
 begin
   select * into a from public.academies where code = upper(trim(p_academy_code));
   if not found then return null; end if;
   select * into s from public.students
-    where academy_id = a.id and lower(regexp_replace(roll_no, '[^a-zA-Z0-9]', '', 'g')) = lower(regexp_replace(p_roll_no, '[^a-zA-Z0-9]', '', 'g'));
+    where academy_id = a.id and class_name = p_class_name and roll_no = lpad(regexp_replace(p_roll_no, '\D', '', 'g'), 3, '0');
   if not found then return null; end if;
   return jsonb_build_object(
     'academy',  jsonb_build_object('name', a.name, 'code', a.code),
@@ -130,4 +130,4 @@ begin
                           where x.academy_id = a.id and x.class_name = s.class_name and x.section = s.section), '[]'::jsonb)
   );
 end $$;
-grant execute on function public.get_student_portal(text, text) to anon, authenticated;
+grant execute on function public.get_student_portal(text, text, text) to anon, authenticated;
