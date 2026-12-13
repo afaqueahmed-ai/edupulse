@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduPulse — Multi-Academy Management</title>
+<meta name="claude:search" content="EduPulse (AcademyFlow) is a multi-academy coaching center management app. Parents look up a student by roll number to see fee status, exam results and homework; staff log in to manage students, fees, WhatsApp reminders, results and assignments. Clean light SaaS dashboard in indigo, emerald and amber. Similar to a school ERP or fee tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f6fb; --card:#ffffff; --line:#e6e8f0; --ink:#0f172a; --ink2:#334155; --muted:#64748b;
+  --brand:#4338ca; --brand-d:#312e81; --navy:#1e1b4b; --brand-soft:#eef2ff;
+  --em:#059669; --em-soft:#ecfdf5; --em-line:#a7f3d0;
+  --rose:#e11d48; --rose-soft:#fff1f2; --rose-line:#fecdd3;
+  --amber:#d97706; --amber-soft:#fffbeb; --amber-line:#fde68a;
+  --radius:16px; --shadow:0 1px 2px rgba(15,23,42,.04),0 6px 20px rgba(15,23,42,.06);
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--brand)}
+h1,h2,h3,h4{margin:0;line-height:1.2;letter-spacing:-.01em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+svg.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:12px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--navy);cursor:pointer;background:none;border:0;padding:0}
+.brand .logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#4338ca,#6366f1);display:grid;place-items:center;color:#fff;box-shadow:0 4px 12px rgba(67,56,202,.35)}
+.brand small{display:block;font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:1px}
+.spacer{flex:1}
+.navlinks{display:flex;gap:4px}
+.navlink{border:0;background:none;padding:8px 12px;border-radius:10px;font-weight:600;color:var(--muted);cursor:pointer}
+.navlink:hover{background:#f1f5f9}
+.navlink.on{background:var(--brand-soft);color:var(--brand)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--brand-soft);color:var(--brand-d);font-weight:600;font-size:13px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:11px;padding:10px 16px;font-weight:600;cursor:pointer;text-decoration:none;transition:transform .08s,box-shadow .15s,background .15s;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--brand);color:#fff;box-shadow:0 2px 8px rgba(67,56,202,.3)}
+.btn.primary:hover{background:var(--brand-d)}
+.btn.ghost{background:#fff;border-color:var(--line);color:var(--ink2)}
+.btn.ghost:hover{background:#f8fafc}
+.btn.wa{background:#16a34a;color:#fff}
+.btn.wa:hover{background:#15803d}
+.btn.danger{background:#fff;border-color:var(--rose-line);color:var(--rose)}
+.btn.danger:hover{background:var(--rose-soft)}
+.btn.danger-solid{background:var(--rose);color:#fff}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:9px}
+.btn.icon{padding:7px;border-radius:9px}
+
+/* cards & forms */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.pad{padding:20px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12.5px;font-weight:600;color:var(--ink2)}
+.input{width:100%;border:1px solid #d5d9e5;background:#fff;border-radius:11px;padding:10px 12px;outline:none;transition:border-color .15s,box-shadow .15s}
+.input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(67,56,202,.15)}
+textarea.input{min-height:84px;resize:vertical}
+.formgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.formgrid .span2{grid-column:span 2}
+.formgrid .span3{grid-column:1/-1}
+.hint{font-size:12px;color:var(--muted)}
+
+/* badges */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.02em;border:1px solid transparent;white-space:nowrap}
+.badge.emerald{background:var(--em-soft);color:var(--em);border-color:var(--em-line)}
+.badge.rose{background:var(--rose-soft);color:var(--rose);border-color:var(--rose-line)}
+.badge.amber{background:var(--amber-soft);color:var(--amber);border-color:var(--amber-line)}
+.badge.slate{background:#f1f5f9;color:#475569;border-color:#e2e8f0}
+.badge.indigo{background:var(--brand-soft);color:var(--brand);border-color:#c7d2fe}
+.badge.t-homework{background:#eef2ff;color:#4338ca;border-color:#c7d2fe}
+.badge.t-quiz{background:#f5f3ff;color:#7c3aed;border-color:#ddd6fe}
+.badge.t-viva{background:#ecfeff;color:#0e7490;border-color:#a5f3fc}
+.badge.t-project{background:#f0fdfa;color:#0f766e;border-color:#99f6e4}
+button.badge{cursor:pointer}
+
+/* pills */
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-weight:600;font-size:13px;color:var(--ink2);cursor:pointer}
+.pill:hover{background:#f8fafc}
+.pill.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pill .n{opacity:.65;margin-left:4px;font-weight:500}
+
+/* hero / portal */
+.hero{background:radial-gradient(1200px 400px at 85% -10%,rgba(99,102,241,.55),transparent 60%),linear-gradient(135deg,#1e1b4b,#312e81 60%,#3730a3);color:#fff;padding:44px 0 90px}
+.hero h1{font-size:clamp(26px,4.4vw,40px);font-weight:800;max-width:720px}
+.hero p{color:#c7d2fe;max-width:620px;margin:12px 0 0;font-size:16px}
+.hero .tag{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:600;margin-bottom:16px}
+.searchcard{margin-top:-62px;position:relative;z-index:2}
+.searchrow{display:grid;grid-template-columns:1.2fr .8fr 1fr auto;gap:12px;align-items:end}
+.samples{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.sample{border:1px dashed #a5b4fc;background:var(--brand-soft);color:var(--brand-d);border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px;cursor:pointer}
+.sample:hover{background:#e0e7ff}
+.profile{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.avatar{width:68px;height:68px;border-radius:20px;background:linear-gradient(135deg,#6366f1,#4338ca);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:800;flex:none}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+.fact{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.fact span{display:block;font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.fact b{font-size:15px}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:28px 0 12px}
+.section-title h2{font-size:19px}
+.resgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.res{padding:16px}
+.res .top{display:flex;justify-content:space-between;gap:10px}
+.res .marks{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.res .marks small{font-size:14px;color:var(--muted);font-weight:600}
+.bar{height:8px;border-radius:999px;background:#eef0f6;overflow:hidden;margin-top:10px}
+.bar>i{display:block;height:100%;border-radius:999px;background:var(--em)}
+.bar.amber>i{background:var(--amber)} .bar.rose>i{background:var(--rose)} .bar.brand>i{background:var(--brand)}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mini{padding:14px 16px}
+.mini span{font-size:12px;color:var(--muted);font-weight:600}
+.mini b{display:block;font-size:22px;margin-top:2px}
+.asg{padding:16px;display:flex;flex-direction:column;gap:8px}
+.asg h4{font-size:16px}
+.asg p{margin:0;color:var(--ink2);font-size:14px}
+.asg .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:13px;color:var(--muted)}
+.empty{text-align:center;padding:36px 20px;color:var(--muted)}
+.empty svg.ill{width:84px;height:84px;margin:0 auto 10px;display:block}
+.empty b{display:block;color:var(--ink2);font-size:16px;margin-bottom:2px}
+.notice{padding:12px 14px;border-radius:12px;background:var(--rose-soft);border:1px solid var(--rose-line);color:#9f1239;font-weight:500;margin-top:14px}
+
+/* admin */
+.adminhead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:26px 0 16px}
+.adminhead h1{font-size:26px;font-weight:800}
+.adminhead p{margin:4px 0 0;color:var(--muted)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px;background:#fff;border:1px solid var(--line);border-radius:14px;width:fit-content;max-width:100%;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:none;padding:9px 14px;border-radius:10px;font-weight:600;color:var(--muted);cursor:pointer;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.tab:hover{background:#f1f5f9}
+.tab.on{background:var(--brand);color:#fff;box-shadow:0 2px 8px rgba(67,56,202,.3)}
+.stat{padding:18px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden}
+.stat .lab{display:flex;align-items:center;gap:10px;color:var(--muted);font-weight:600;font-size:13px}
+.stat .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+.stat .val{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.stat .val small{font-size:13px;color:var(--muted);font-weight:600;margin-right:4px}
+.ico.indigo{background:var(--brand-soft);color:var(--brand)} .ico.emerald{background:var(--em-soft);color:var(--em)}
+.ico.rose{background:var(--rose-soft);color:var(--rose)} .ico.amber{background:var(--amber-soft);color:var(--amber)}
+.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.toolbar .search{position:relative;flex:1;min-width:220px;max-width:380px}
+.toolbar .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.toolbar .search input{padding-left:38px}
+table.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);background:#fafbfe;white-space:nowrap}
+.tbl td{padding:12px 14px;border-bottom:1px solid #eef0f6;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr:hover{background:#fafbff}
+.tablewrap{overflow:hidden}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.person b{display:block}
+.person span{color:var(--muted);font-size:13px}
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #eef0f6}
+.li:last-child{border-bottom:0}
+.li .l b{display:block}
+.li .l span{font-size:13px;color:var(--muted)}
+.prog{height:12px;border-radius:999px;background:var(--rose-soft);overflow:hidden;border:1px solid var(--rose-line)}
+.prog>i{display:block;height:100%;background:linear-gradient(90deg,#10b981,#059669)}
+.cw{display:grid;gap:12px}
+.cw .row{display:grid;grid-template-columns:130px 1fr auto;gap:12px;align-items:center;font-size:13.5px}
+.cw .row .prog{height:9px}
+
+/* modal / toast */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;animation:fade .15s}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:560px;max-height:92vh;overflow:auto;box-shadow:0 30px 80px rgba(15,23,42,.35);animation:pop .18s}
+.modal.sm{max-width:420px}
+.modal .mh{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
+.modal .mb{padding:20px 22px}
+.modal .mf{display:flex;justify-content:flex-end;gap:10px;padding:0 22px 20px}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#f1f5f9;padding:4px;border-radius:12px;margin-bottom:16px}
+.seg button{border:0;background:none;padding:8px;border-radius:9px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button.on{background:#fff;color:var(--brand);box-shadow:0 1px 4px rgba(15,23,42,.12)}
+.demo{background:var(--amber-soft);border:1px solid var(--amber-line);color:#92400e;border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:14px}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:80;display:flex;flex-direction:column;gap:10px;max-width:calc(100vw - 32px)}
+.toast{background:var(--navy);color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 12px 30px rgba(15,23,42,.3);display:flex;gap:10px;align-items:center;animation:pop .2s;font-weight:500;font-size:14px}
+.toast.success{border-left:4px solid #34d399} .toast.error{border-left:4px solid #fb7185} .toast.info{border-left:4px solid #818cf8}
+.foot{padding:36px 0 50px;color:var(--muted);font-size:13px;text-align:center}
+.mt{margin-top:16px} .mt2{margin-top:24px}
+
+@media (max-width:980px){
+  .g4{grid-template-columns:repeat(2,1fr)} .searchrow{grid-template-columns:1fr 1fr} .searchrow .btn{width:100%}
+  .facts,.summary{grid-template-columns:repeat(2,1fr)} .formgrid{grid-template-columns:repeat(2,1fr)} .formgrid .span3{grid-column:1/-1}
+  .g2{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .brand small{display:none}
+  .navlinks{display:none}
+  .chip{display:none}
+  .resgrid{grid-template-columns:1fr}
+  .searchrow{grid-template-columns:1fr}
+  .formgrid{grid-template-columns:1fr} .formgrid .span2{grid-column:auto}
+  table.tbl thead{display:none}
+  table.tbl,table.tbl tbody,table.tbl tr,table.tbl td{display:block;width:100%}
+  table.tbl tr{padding:14px;border-bottom:1px solid var(--line)}
+  table.tbl td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:5px 0;border:0}
+  table.tbl td::before{content:attr(data-label);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;flex:none}
+  table.tbl td.acts-td{flex-direction:column;align-items:stretch;padding-top:10px}
+  table.tbl td.acts-td::before{display:none}
+  .acts .btn{flex:1}
+  .cw .row{grid-template-columns:100px 1fr auto}
+}
+@media (max-width:480px){
+  .g4{grid-template-columns:1fr} .facts,.summary{grid-template-columns:1fr 1fr}
+  .hero{padding:30px 0 80px} .wrap{padding:0 14px}
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap" id="topbar"></div></header>
+<main id="view"></main>
+<footer class="foot"><div class="wrap">EduPulse · AcademyFlow — multi-academy management for coaching centers. Demo data is stored in this browser only.</div></footer>
+<div id="modalRoot"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ==========================================================================
+   0. HELPERS
+   ========================================================================== */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = p => p + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const clone = o => JSON.parse(JSON.stringify(o));
+const pkr = n => 'PKR ' + Number(n || 0).toLocaleString('en-US');
+const num = n => (Math.round(n * 10) / 10).toString();
+const initials = n => String(n).trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
+const alnum = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const norm = s => String(s || '').trim().toLowerCase();
+
+function isoDate(offsetDays = 0){
+  const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + offsetDays);
+  const m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
+  return d.getFullYear() + '-' + m + '-' + day;
+}
+const fmtDate = s => { const d = new Date(s + 'T00:00:00'); return isNaN(d) ? s : d.toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'}); };
+const monthLabel = () => new Date().toLocaleDateString('en-US', {month:'long', year:'numeric'});
+
+function dueInfo(dateStr){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const d = new Date(dateStr + 'T00:00:00');
+  const diff = Math.round((d - today) / 86400000);
+  if (diff < 0) return {cls:'rose', diff, label:'Overdue by ' + (-diff) + ' day' + (-diff > 1 ? 's' : '')};
+  if (diff === 0) return {cls:'rose', diff, label:'Due today'};
+  if (diff <= 3) return {cls:'amber', diff, label:'Due in ' + diff + ' day' + (diff > 1 ? 's' : '')};
+  return {cls:'slate', diff, label:'Due in ' + diff + ' days'};
+}
+const gradeOf = p => p >= 90 ? 'A+' : p >= 80 ? 'A' : p >= 70 ? 'B' : p >= 60 ? 'C' : p >= 50 ? 'D' : 'F';
+const pctOf = r => r.total > 0 ? (r.obtained / r.total) * 100 : 0;
+const toneOf = p => p >= 60 ? 'emerald' : p >= 50 ? 'amber' : 'rose';
+
+function normalizePhone(p){
+  let d = String(p || '').replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.startsWith('0')) d = '92' + d.slice(1);
+  else if (d.length === 10 && d.startsWith('3')) d = '92' + d;
+  return d;
+}
+const waLink = (phone, text) => 'https://wa.me/' + normalizePhone(phone) + '?text=' + encodeURIComponent(text);
+
+async function hashPw(pw){
+  const salted = 'edupulse::' + pw;
+  try{
+    if (window.crypto && crypto.subtle){
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salted));
+      return 's:' + [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+  }catch(e){}
+  let h = 5381; for (let i = 0; i < salted.length; i++) h = ((h << 5) + h + salted.charCodeAt(i)) | 0;
+  return 'x:' + (h >>> 0).toString(16);
+}
+
+/* ==========================================================================
+   1. SECURITY — in-memory auth state + permission guard
+      Every service function that reads private data or writes anything calls
+      assertAdmin(). Nothing mutates unless isAdminAuthenticated === true.
+   ========================================================================== */
+const Auth = { isAdminAuthenticated: false, academyId: null };
+function assertAdmin(academyId){
+  if (Auth.isAdminAuthenticated !== true || !academyId || Auth.academyId !== academyId)
+    throw new Error('Permission denied: staff login required.');
+}
+
+/* ==========================================================================
+   2. STORAGE ENGINE (localStorage). Swap this + DataService for Supabase.
+   ========================================================================== */
+const LS_KEY = 'edupulse.v1';
+const Engine = {
+  db: null,
+  load(){ try{ const raw = localStorage.getItem(LS_KEY); if (raw){ const d = JSON.parse(raw); if (d && d.academies){ this.db = d; return true; } } }catch(e){} return false; },
+  save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(this.db)); }catch(e){ /* storage blocked: keep working in memory */ } }
+};
+
+/* ---------- realistic Pakistani demo data ---------- */
+async function buildSeed(){
+  const hBfa = await hashPw('admin123'), hAnc = await hashPw('noor123');
+  const A1 = 'acad_bfa', A2 = 'acad_anc';
+  const academies = [
+    {id:A1, name:'Bright Future Academy', code:'BFA', city:'Lahore',  passHash:hBfa, createdAt:isoDate(-120)},
+    {id:A2, name:'Al-Noor Coaching Center', code:'ANC', city:'Karachi', passHash:hAnc, createdAt:isoDate(-90)}
+  ];
+  const S = (id, ac, roll, name, father, cls, sec, phone, fee, status) =>
+    ({id, academyId:ac, roll, name, father, className:cls, section:sec, phone, fee, feeStatus:status, paidAt: status === 'Paid' ? isoDate(-3) : null, createdAt:isoDate(-60)});
+  const students = [
+    S('stu_101', A1, 'ACA-101', 'Ayesha Khan',     'Imran Khan',        'Class 9',  'A', '923001234567', 4500, 'Paid'),
+    S('stu_102', A1, 'ACA-102', 'Hamza Ali',       'Muhammad Ali Raza', 'Class 9',  'A', '923211234568', 4500, 'Unpaid'),
+    S('stu_103', A1, 'ACA-103', 'Fatima Noor',     'Noor Muhammad',     'Class 10', 'B', '923331234569', 5500, 'Unpaid'),
+    S('stu_104', A1, 'ACA-104', 'Usman Tariq',     'Tariq Mehmood',     'Class 10', 'B', '923451234570', 5500, 'Paid'),
+    S('stu_105', A1, 'ACA-105', 'Zainab Siddiqui', 'Siddique Ahmed',    '1st Year', 'A', '923121234571', 7000, 'Unpaid'),
+    S('stu_201', A2, 'ANC-201', 'Bilal Hussain',   'Hussain Baksh',     'Class 8',  'A', '923001112233', 3500, 'Paid'),
+    S('stu_202', A2, 'ANC-202', 'Maryam Javed',    'Javed Iqbal',       'Class 8',  'A', '923014445566', 3500, 'Unpaid'),
+    S('stu_203', A2, 'ANC-203', 'Saad Qureshi',    'Rashid Qureshi',    'Class 7',  'B', '923335557788', 3000, 'Unpaid')
+  ];
+  const R = (st, ac, subject, title, obtained, total, ago) => ({id:uid('res'), academyId:ac, studentId:st, subject, title, obtained, total, date:isoDate(-ago)});
+  const results = [
+    R('stu_101', A1, 'Mathematics', 'Monthly Test 1', 46, 50, 12), R('stu_101', A1, 'Physics', 'Chapter 3 Test', 38, 50, 8), R('stu_101', A1, 'English', 'Grammar Quiz', 27, 30, 4),
+    R('stu_102', A1, 'Mathematics', 'Monthly Test 1', 31, 50, 12), R('stu_102', A1, 'English', 'Comprehension Test', 40, 50, 6),
+    R('stu_103', A1, 'Chemistry', 'Organic Basics Test', 42, 50, 10), R('stu_103', A1, 'Biology', 'Cell Structure Test', 45, 50, 5),
+    R('stu_104', A1, 'Physics', 'Numericals Test', 24, 50, 9), R('stu_104', A1, 'Mathematics', 'Trigonometry Test', 36, 50, 3),
+    R('stu_105', A1, 'Biology', 'Mock Test 1', 78, 100, 7), R('stu_105', A1, 'Chemistry', 'Mock Test 1', 66, 100, 7),
+    R('stu_201', A2, 'Science', 'Unit Test 2', 41, 50, 6), R('stu_202', A2, 'Mathematics', 'Fractions Test', 33, 40, 5), R('stu_203', A2, 'English', 'Spelling Test', 18, 25, 4)
+  ];
+  const A = (ac, cls, sec, type, title, description, due) => ({id:uid('asg'), academyId:ac, className:cls, section:sec, type, title, description, dueDate:isoDate(due), createdAt:isoDate(-5)});
+  const assignments = [
+    A(A1, 'Class 9', 'A', 'Homework', 'Algebra Exercise 4.2', 'Solve questions 1 to 12 from Exercise 4.2 in your notebook. Show all steps clearly.', 2),
+    A(A1, 'Class 9', 'A', 'Quiz', 'Physics Quiz: Motion', 'Short MCQ quiz on distance, displacement, speed and velocity. Revise Chapter 2.', 5),
+    A(A1, 'Class 9', 'A', 'Project', 'Science Fair Working Model', 'Prepare a simple working model on renewable energy and be ready to present it in 3 minutes.', 14),
+    A(A1, 'Class 10', 'B', 'Viva', 'Chemistry Practical Viva', 'Oral viva on titration and salt analysis. Bring your practical notebook.', 4),
+    A(A1, 'Class 10', 'B', 'Homework', 'English Essay: My Hero', 'Write a 300-word essay with an introduction, three body paragraphs and a conclusion.', -1),
+    A(A1, 'Class 10', 'B', 'Project', 'Biology Leaf Chart', 'Collect and label 10 different leaves on a chart paper with their scientific names.', 10),
+    A(A1, '1st Year', 'A', 'Quiz', 'Cell Biology MCQs', '25 MCQs from Chapter 1 (Cell Biology). Time allowed: 30 minutes.', 3),
+    A(A2, 'Class 8', 'A', 'Homework', 'Fractions Worksheet', 'Complete the worksheet given in class, pages 14 and 15.', 2),
+    A(A2, 'Class 8', 'A', 'Project', 'Solar System Model', 'Make a model of the solar system using recycled materials.', 9),
+    A(A2, 'Class 7', 'B', 'Quiz', 'Urdu Grammar Quiz', 'Quiz on Ism, Fail and Harf. Revise your notes.', 6)
+  ];
+  return {version:1, academies, students, results, assignments};
+}
+
+/* ==========================================================================
+   3. DATA SERVICE — the only layer the UI talks to.
+      All functions are async so they can be replaced 1:1 with Supabase calls
+      (see README: supabase.from('students').select()... / supabase.rpc(...)).
+   ========================================================================== */
+const DataService = {
+  async init(){
+    if (!Engine.load()){ Engine.db = await buildSeed(); Engine.save(); }
+  },
+
+  /* ---------- public (read-only, no private fields) ---------- */
+  async listAcademiesPublic(){
+    return Engine.db.academies.map(a => ({id:a.id, name:a.name, code:a.code, city:a.city || ''}));
+  },
+  async sampleRolls(academyId, n = 3){
+    return Engine.db.students.filter(s => s.academyId === academyId).slice(0, n).map(s => s.roll);
+  },
+  async lookupStudent(academyId, roll){
+    const a = Engine.db.academies.find(x => x.id === academyId);
+    if (!a) return null;
+    const key = alnum(roll);
+    const s = Engine.db.students.find(x => x.academyId === academyId && alnum(x.roll) === key);
+    if (!s) return null;
+    const results = Engine.db.results.filter(r => r.studentId === s.id).sort((x, y) => y.date.localeCompare(x.date));
+    const assignments = Engine.db.assignments
+      .filter(x => x.academyId === academyId && norm(x.className) === norm(s.className) && norm(x.section) === norm(s.section))
+      .sort((x, y) => x.dueDate.localeCompare(y.dueDate));
+    return clone({
+      academy:{name:a.name, code:a.code},
+      student:{roll:s.roll, name:s.name, father:s.father, className:s.className, section:s.section, feeStatus:s.feeStatus},  // phone & fee amount are NOT exposed
+      results, assignments
+    });
+  },
+
+  /* ---------- auth ---------- */
+  async login(academyId, password){
+    const a = Engine.db.academies.find(x => x.id === academyId);
+    if (!a) throw new Error('Please select an academy.');
+    if (!password) throw new Error('Please enter the admin password.');
+    if ((await hashPw(password)) !== a.passHash) throw new Error('Incorrect password for this academy.');
+    Auth.isAdminAuthenticated = true; Auth.academyId = a.id;
+    return {id:a.id, name:a.name, code:a.code, city:a.city || ''};
+  },
+  logout(){ Auth.isAdminAuthenticated = false; Auth.academyId = null; },
+  async registerAcademy({name, code, city, password}){
+    name = String(name || '').trim(); code = String(code || '').trim().toUpperCase();
+    if (name.length < 3) throw new Error('Academy name must be at least 3 characters.');
+    if (!/^[A-Z0-9]{2,8}$/.test(code)) throw new Error('Academy code must be 2–8 letters or digits.');
+    if (String(password || '').length < 6) throw new Error('Password must be at least 6 characters.');
+    if (Engine.db.academies.some(a => a.code === code)) throw new Error('That academy code is already taken.');
+    if (Engine.db.academies.some(a => norm(a.name) === norm(name))) throw new Error('An academy with this name already exists.');
+    const a = {id:uid('acad'), name, code, city:String(city || '').trim(), passHash:await hashPw(password), createdAt:isoDate(0)};
+    Engine.db.academies.push(a); Engine.save();
+    Auth.isAdminAuthenticated = true; Auth.academyId = a.id;
+    return {id:a.id, name:a.name, code:a.code, city:a.city};
+  },
+
+  /* ---------- admin reads ---------- */
+  async getMyAcademy(academyId){
+    assertAdmin(academyId);
+    const a = Engine.db.academies.find(x => x.id === academyId);
+    return {id:a.id, name:a.name, code:a.code, city:a.city || ''};
+  },
+  async listStudents(academyId){ assertAdmin(academyId); return clone(Engine.db.students.filter(s => s.academyId === academyId)); },
+  async listResults(academyId){ assertAdmin(academyId); return clone(Engine.db.results.filter(r => r.academyId === academyId).sort((a, b) => b.date.localeCompare(a.date))); },
+  async listAssignments(academyId){ assertAdmin(academyId); return clone(Engine.db.assignments.filter(x => x.academyId === academyId).sort((a, b) => a.dueDate.localeCompare(b.dueDate))); },
+
+  /* ---------- admin writes ---------- */
+  _validateStudent(academyId, d, ignoreId){
+    const roll = String(d.roll || '').trim(), name = String(d.name || '').trim(), father = String(d.father || '').trim();
+    const className = String(d.className || '').trim(), section = String(d.section || '').trim();
+    const phone = normalizePhone(d.phone), fee = Number(d.fee);
+    if (!roll || !name || !father || !className || !section) throw new Error('Please fill in all required student fields.');
+    if (phone.length < 11 || phone.length > 14) throw new Error('Enter a valid WhatsApp number, e.g. 923001234567.');
+    if (!Number.isFinite(fee) || fee < 0) throw new Error('Monthly fee must be a valid amount.');
+    if (!['Paid','Unpaid'].includes(d.feeStatus)) throw new Error('Fee status must be Paid or Unpaid.');
+    if (Engine.db.students.some(s => s.academyId === academyId && s.id !== ignoreId && alnum(s.roll) === alnum(roll)))
+      throw new Error('Roll number ' + roll + ' already exists in this academy.');
+    return {roll, name, father, className, section, phone, fee:Math.round(fee), feeStatus:d.feeStatus};
+  },
+  async addStudent(academyId, d){
+    assertAdmin(academyId);
+    const v = this._validateStudent(academyId, d);
+    const s = {id:uid('stu'), academyId, ...v, paidAt: v.feeStatus === 'Paid' ? isoDate(0) : null, createdAt:isoDate(0)};
+    Engine.db.students.push(s); Engine.save(); return clone(s);
+  },
+  async updateStudent(academyId, id, d){
+    assertAdmin(academyId);
+    const s = Engine.db.students.find(x => x.id === id && x.academyId === academyId);
+    if (!s) throw new Error('Student not found.');
+    const v = this._validateStudent(academyId, d, id);
+    if (v.feeStatus === 'Paid' && s.feeStatus !== 'Paid') s.paidAt = isoDate(0);
+    if (v.feeStatus === 'Unpaid') s.paidAt = null;
+    Object.assign(s, v); Engine.save(); return clone(s);
+  },
+  async toggleFee(academyId, id){
+    assertAdmin(academyId);
+    const s = Engine.db.students.find(x => x.id === id && x.academyId === academyId);
+    if (!s) throw new Error('Student not found.');
+    s.feeStatus = s.feeStatus === 'Paid' ? 'Unpaid' : 'Paid';
+    s.paidAt = s.feeStatus === 'Paid' ? isoDate(0) : null;
+    Engine.save(); return clone(s);
+  },
+  async deleteStudent(academyId, id){
+    assertAdmin(academyId);
+    const before = Engine.db.students.length;
+    Engine.db.students = Engine.db.students.filter(s => !(s.id === id && s.academyId === academyId));
+    if (Engine.db.students.length === before) throw new Error('Student not found.');
+    Engine.db.results = Engine.db.results.filter(r => r.studentId !== id);
+    Engine.save();
+  },
+  async addResult(academyId, d){
+    assertAdmin(academyId);
+    const st = Engine.db.students.find(s => s.id === d.studentId && s.academyId === academyId);
+    if (!st) throw new Error('Please select an enrolled student.');
+    const subject = String(d.subject || '').trim(), title = String(d.title || '').trim();
+    const obtained = Number(d.obtained), total = Number(d.total);
+    if (!subject || !title || !d.date) throw new Error('Subject, exam title and date are required.');
+    if (!Number.isFinite(obtained) || !Number.isFinite(total) || total <= 0) throw new Error('Enter valid marks. Total marks must be above zero.');
+    if (obtained < 0 || obtained > total) throw new Error('Obtained marks must be between 0 and total marks.');
+    const r = {id:uid('res'), academyId, studentId:st.id, subject, title, obtained, total, date:d.date};
+    Engine.db.results.push(r); Engine.save(); return clone(r);
+  },
+  async deleteResult(academyId, id){
+    assertAdmin(academyId);
+    Engine.db.results = Engine.db.results.filter(r => !(r.id === id && r.academyId === academyId)); Engine.save();
+  },
+  async addAssignment(academyId, d){
+    assertAdmin(academyId);
+    const type = d.type, title = String(d.title || '').trim(), description = String(d.description || '').trim();
+    if (!['Homework','Quiz','Viva','Project'].includes(type)) throw new Error('Choose a valid type.');
+    if (!d.className || !d.section) throw new Error('Select a class/batch and section.');
+    if (!title || !description || !d.dueDate) throw new Error('Title, description and due date are required.');
+    const a = {id:uid('asg'), academyId, className:d.className, section:d.section, type, title, description, dueDate:d.dueDate, createdAt:isoDate(0)};
+    Engine.db.assignments.push(a); Engine.save(); return clone(a);
+  },
+  async deleteAssignment(academyId, id){
+    assertAdmin(academyId);
+    Engine.db.assignments = Engine.db.assignments.filter(x => !(x.id === id && x.academyId === academyId)); Engine.save();
+  },
+  async startNewMonth(academyId){
+    assertAdmin(academyId);
+    let n = 0;
+    Engine.db.students.forEach(s => { if (s.academyId === academyId){ s.feeStatus = 'Unpaid'; s.paidAt = null; n++; } });
+    Engine.save(); return n;
+  },
+  async changePassword(academyId, oldPw, newPw){
+    assertAdmin(academyId);
+    const a = Engine.db.academies.find(x => x.id === academyId);
+    if ((await hashPw(oldPw)) !== a.passHash) throw new Error('Current password is incorrect.');
+    if (String(newPw || '').length < 6) throw new Error('New password must be at least 6 characters.');
+    a.passHash = await hashPw(newPw); Engine.save();
+  },
+  async resetDemoData(academyId){
+    assertAdmin(academyId);
+    Engine.db = await buildSeed(); Engine.save();
+    if (!Engine.db.academies.some(a => a.id === academyId)){ this.logout(); return {loggedOut:true}; }
+    return {loggedOut:false};
+  }
+};
+
+/* ==========================================================================
+   4. UI STATE
+   ========================================================================== */
+const ST = {
+  route:'portal', tab:'overview',
+  academies:[],
+  portal:{academyId:null, code:'', roll:'', samples:[], result:null, error:'', typeFilter:'All'},
+  adm:null,
+  f:{fee:'all', studentQ:'', resultQ:'', asgType:'All'},
+  modal:null, loginMode:'login', confirmResolve:null
+};
+
+/* ---------- icons ---------- */
+const ICONS = {
+  cap:'<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>',
+  check:'<path d="M5 13l4 4L19 7"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',
+  logout:'<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>',
+  lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>',
+  users:'<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>',
+  cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  book:'<path d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>',
+  wa:'<path d="M21 11.5a8.4 8.4 0 01-12.4 7.3L3 20.5l1.7-5.4A8.4 8.4 0 1121 11.5z"/><path d="M9 9.5c.3 2 2.5 4.2 5 5l1.4-1.2-1.8-1-.9.6c-.7-.3-1.6-1.2-1.9-1.9l.6-.9-1-1.8z"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+  clip:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2M9 13l2 2 4-4"/>',
+  sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  refresh:'<path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0114.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0020.5 15"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  switch:'<path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/>',
+  eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>'
+};
+const icon = (n, size) => '<svg class="ic" viewBox="0 0 24 24"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px"' : '') + ' aria-hidden="true">' + (ICONS[n] || '') + '</svg>';
+const badge = (t, c) => '<span class="badge ' + c + '">' + esc(t) + '</span>';
+const typeBadge = t => '<span class="badge t-' + esc(t.toLowerCase()) + '">' + esc(t) + '</span>';
+
+function emptyState(title, text, art){
+  const arts = {
+    search:'<svg class="ill" viewBox="0 0 96 96" fill="none"><circle cx="42" cy="42" r="26" fill="#eef2ff" stroke="#a5b4fc" stroke-width="3"/><path d="M62 62l20 20" stroke="#6366f1" stroke-width="6" stroke-linecap="round"/><path d="M32 42h20M42 32v20" stroke="#a5b4fc" stroke-width="3" stroke-linecap="round" opacity=".6"/></svg>',
+    doc:'<svg class="ill" viewBox="0 0 96 96" fill="none"><rect x="20" y="10" width="56" height="76" rx="8" fill="#eef2ff" stroke="#a5b4fc" stroke-width="3"/><path d="M32 32h32M32 46h32M32 60h20" stroke="#818cf8" stroke-width="4" stroke-linecap="round"/></svg>',
+    users:'<svg class="ill" viewBox="0 0 96 96" fill="none"><circle cx="48" cy="34" r="14" fill="#eef2ff" stroke="#a5b4fc" stroke-width="3"/><path d="M20 82c2-16 14-24 28-24s26 8 28 24" fill="#eef2ff" stroke="#a5b4fc" stroke-width="3" stroke-linecap="round"/></svg>'
+  };
+  return '<div class="empty">' + (arts[art] || arts.doc) + '<b>' + esc(title) + '</b>' + esc(text) + '</div>';
+}
+
+/* ==========================================================================
+   5. TOASTS & MODALS
+   ========================================================================== */
+function toast(msg, type = 'success'){
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = icon(type === 'error' ? 'x' : type === 'info' ? 'eye' : 'check') + '<span>' + esc(msg) + '</span>';
+  $('#toasts').appendChild(el);
+  setTimeout(() => { el.style.transition = 'opacity .25s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 260); }, 3200);
+}
+function openModal(html, small){
+  ST.modal = true;
+  $('#modalRoot').innerHTML = '<div class="overlay" data-action="overlay"><div class="modal' + (small ? ' sm' : '') + '" role="dialog" aria-modal="true">' + html + '</div></div>';
+  const f = $('#modalRoot input:not([type=hidden]), #modalRoot select');
+  if (f) setTimeout(() => f.focus(), 30);
+}
+function closeModal(){
+  ST.modal = null; $('#modalRoot').innerHTML = '';
+  if (ST.confirmResolve){ const r = ST.confirmResolve; ST.confirmResolve = null; r(false); }
+}
+function confirmDialog({title, message, confirmLabel = 'Delete'}){
+  return new Promise(resolve => {
+    ST.confirmResolve = resolve;
+    openModal('<div class="mh"><h3>' + esc(title) + '</h3><button class="btn ghost icon" data-action="close-modal" aria-label="Close">' + icon('x') + '</button></div>' +
+      '<div class="mb"><p style="margin:0;color:var(--ink2)">' + esc(message) + '</p></div>' +
+      '<div class="mf"><button class="btn ghost" data-action="confirm-no">Cancel</button><button class="btn danger-solid" data-action="confirm-yes">' + esc(confirmLabel) + '</button></div>', true);
+  });
+}
+
+/* ==========================================================================
+   6. TOP BAR
+   ========================================================================== */
+function renderTopbar(){
+  const logged = Auth.isAdminAuthenticated === true;
+  const ac = logged && ST.adm ? ST.adm.academy : null;
+  $('#topbar').innerHTML =
+    '<button class="brand" data-action="nav-portal" aria-label="EduPulse home"><span class="logo">' + icon('cap', 20) + '</span><span>EduPulse<small>AcademyFlow</small></span></button>' +
+    '<span class="spacer"></span>' +
+    '<nav class="navlinks"><button class="navlink ' + (ST.route === 'portal' ? 'on' : '') + '" data-action="nav-portal">Student Portal</button>' +
+    (logged ? '<button class="navlink ' + (ST.route === 'admin' ? 'on' : '') + '" data-action="nav-admin">Dashboard</button>' : '') + '</nav>' +
+    (ac ? '<span class="chip" title="' + esc(ac.name) + '">' + icon('lock', 14) + esc(ac.name) + '</span>' : '') +
+    (logged
+      ? (ST.route === 'portal' ? '<button class="btn ghost sm" data-action="nav-admin">' + icon('grid', 16) + 'Dashboard</button>' : '') + '<button class="btn ghost sm" data-action="logout">' + icon('logout', 16) + 'Logout</button>'
+      : '<button class="btn primary sm" data-action="open-login">' + icon('lock', 16) + 'Staff / Academy Login</button>');
+}
+
+/* ==========================================================================
+   7. PUBLIC PORTAL (strictly read-only: no add/edit/delete controls)
+   ========================================================================== */
+function portalView(){
+  const p = ST.portal;
+  const opts = ST.academies.map(a => '<option value="' + esc(a.id) + '"' + (a.id === p.academyId ? ' selected' : '') + '>' + esc(a.name) + (a.city ? ' — ' + esc(a.city) : '') + '</option>').join('');
+  const samples = p.samples.map(r => '<button type="button" class="sample" data-action="sample" data-roll="' + esc(r) + '">' + esc(r) + '</button>').join('');
+  return '<section class="hero"><div class="wrap"><span class="tag">' + icon('eye', 14) + 'Read-only Student &amp; Parent Portal</span>' +
+    '<h1>Track fees, results and homework in one place.</h1>' +
+    '<p>Select your academy, enter the student roll number and see the latest fee status, exam results and upcoming assignments instantly.</p></div></section>' +
+    '<div class="wrap searchcard"><form class="card pad" data-form="portal"><div class="searchrow">' +
+      '<div class="field"><label for="p-ac">Academy</label><select id="p-ac" class="input" data-input="portal-academy">' + opts + '</select></div>' +
+      '<div class="field"><label for="p-code">…or Academy Code</label><input id="p-code" class="input" data-input="portal-code" placeholder="e.g. BFA" value="' + esc(p.code) + '" autocomplete="off" maxlength="8"></div>' +
+      '<div class="field"><label for="p-roll">Student Roll Number</label><input id="p-roll" class="input" data-input="portal-roll" placeholder="e.g. ACA-101" value="' + esc(p.roll) + '" autocomplete="off"></div>' +
+      '<button class="btn primary" type="submit">' + icon('search') + 'View Student</button></div>' +
+      '<div class="samples"><span class="hint">Try a sample roll number:</span>' + (samples || '<span class="hint">No students enrolled yet.</span>') + '</div>' +
+      (p.error ? '<div class="notice">' + esc(p.error) + '</div>' : '') + '</form></div>' +
+    '<div class="wrap" id="portalResult">' + portalResult() + '</div>';
+}
+
+function portalResult(){
+  const r = ST.portal.result;
+  if (!r) return '<div class="card mt2">' + emptyState('Search for a student', 'Pick an academy and type a roll number (or tap a sample above) to see the full report.', 'search') + '</div>';
+  const s = r.student, paid = s.feeStatus === 'Paid';
+  const res = r.results;
+  const avg = res.length ? res.reduce((a, x) => a + pctOf(x), 0) / res.length : 0;
+  const best = res.length ? res.slice().sort((a, b) => pctOf(b) - pctOf(a))[0] : null;
+  const f = ST.portal.typeFilter;
+  const asg = r.assignments.filter(a => f === 'All' || a.type === f);
+  const counts = t => t === 'All' ? r.assignments.length : r.assignments.filter(a => a.type === t).length;
+
+  const resHtml = res.length ? '<div class="resgrid">' + res.map(x => {
+    const pc = pctOf(x), tone = toneOf(pc), pass = pc >= 50;
+    return '<div class="card res"><div class="top"><div><h4>' + esc(x.subject) + '</h4><div class="hint">' + esc(x.title) + ' · ' + fmtDate(x.date) + '</div></div>' +
+      '<div style="text-align:right">' + badge(pass ? 'PASS' : 'FAIL', pass ? 'emerald' : 'rose') + '</div></div>' +
+      '<div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:12px"><div class="marks">' + num(x.obtained) + '<small> / ' + num(x.total) + '</small></div>' +
+      '<div style="text-align:right"><b style="font-size:18px">' + num(pc) + '%</b><div>' + badge('Grade ' + gradeOf(pc), tone) + '</div></div></div>' +
+      '<div class="bar ' + (tone === 'emerald' ? '' : tone) + '"><i style="width:' + Math.min(100, pc) + '%"></i></div></div>';
+  }).join('') + '</div>' : '<div class="card">' + emptyState('No results uploaded yet', 'Test and exam marks will appear here once the academy uploads them.', 'doc') + '</div>';
+
+  const asgHtml = asg.length ? '<div class="resgrid">' + asg.map(a => {
+    const d = dueInfo(a.dueDate);
+    return '<div class="card asg"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center">' + typeBadge(a.type) + badge(d.label, d.cls) + '</div>' +
+      '<h4>' + esc(a.title) + '</h4><p>' + esc(a.description) + '</p><div class="meta"><span>' + icon('cal', 15) + ' Due ' + fmtDate(a.dueDate) + '</span></div></div>';
+  }).join('') + '</div>' : '<div class="card">' + emptyState('Nothing assigned', f === 'All' ? 'No homework, quizzes, viva or projects are posted for this class and section.' : 'No ' + f + ' items for this class and section.', 'doc') + '</div>';
+
+  return '<div class="card pad mt2"><div class="profile"><div class="avatar">' + esc(initials(s.name)) + '</div>' +
+    '<div style="flex:1;min-width:200px"><div class="hint">' + esc(r.academy.name) + '</div><h2 style="font-size:24px;margin-top:2px">' + esc(s.name) + '</h2><div class="hint">S/O ' + esc(s.father) + '</div></div>' +
+    '<div style="text-align:right"><div class="hint" style="margin-bottom:6px">Monthly fee · ' + monthLabel() + '</div>' + (paid ? '<span class="badge emerald" style="font-size:14px;padding:6px 16px">' + icon('check', 14) + 'PAID</span>' : '<span class="badge rose" style="font-size:14px;padding:6px 16px">UNPAID</span>') + '</div></div>' +
+    '<div class="facts"><div class="fact"><span>Roll Number</span><b>' + esc(s.roll) + '</b></div><div class="fact"><span>Father\'s Name</span><b>' + esc(s.father) + '</b></div><div class="fact"><span>Class / Batch</span><b>' + esc(s.className) + '</b></div><div class="fact"><span>Section</span><b>' + esc(s.section) + '</b></div></div></div>' +
+
+    '<div class="section-title"><h2>Exam &amp; Test Results</h2></div>' +
+    (res.length ? '<div class="summary" style="margin-bottom:14px"><div class="card mini"><span>Tests taken</span><b>' + res.length + '</b></div><div class="card mini"><span>Average</span><b>' + num(avg) + '%</b></div><div class="card mini"><span>Overall grade</span><b>' + gradeOf(avg) + '</b></div><div class="card mini"><span>Best subject</span><b style="font-size:17px;padding-top:3px">' + esc(best.subject) + '</b></div></div>' : '') + resHtml +
+
+    '<div class="section-title"><h2>Homework, Quiz, Viva &amp; Projects</h2><div class="pills">' +
+      ['All','Homework','Quiz','Viva','Project'].map(t => '<button class="pill ' + (f === t ? 'on' : '') + '" data-action="portal-type" data-type="' + t + '">' + t + '<span class="n">' + counts(t) + '</span></button>').join('') + '</div></div>' + asgHtml +
+    '<div class="hint" style="margin:18px 0 0">Showing items for <b>' + esc(s.className) + ' · Section ' + esc(s.section) + '</b> only. This portal is read-only.</div>';
+}
+
+async function refreshSamples(){
+  ST.portal.samples = ST.portal.academyId ? await DataService.sampleRolls(ST.portal.academyId) : [];
+}
+async function doPortalSearch(){
+  const p = ST.portal;
+  let academyId = p.academyId;
+  p.error = ''; p.result = null;
+  if (p.code.trim()){
+    const a = ST.academies.find(x => x.code === p.code.trim().toUpperCase());
+    if (!a){ p.error = 'No academy found with code "' + p.code.trim().toUpperCase() + '". Please check the code.'; render(); return; }
+    academyId = a.id; p.academyId = a.id; await refreshSamples();
+  }
+  if (!academyId){ p.error = 'Please select an academy.'; render(); return; }
+  if (!p.roll.trim()){ p.error = 'Please enter a student roll number.'; render(); return; }
+  const r = await DataService.lookupStudent(academyId, p.roll);
+  if (!r){ p.error = 'No student with roll number "' + p.roll.trim() + '" was found in this academy.'; render(); return; }
+  p.result = r; p.typeFilter = 'All'; render();
+  const el = $('#portalResult'); if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ==========================================================================
+   8. ADMIN DASHBOARD (only rendered when isAdminAuthenticated === true)
+   ========================================================================== */
+async function loadAdmin(){
+  const id = Auth.academyId;
+  const [academy, students, results, assignments] = await Promise.all([
+    DataService.getMyAcademy(id), DataService.listStudents(id), DataService.listResults(id), DataService.listAssignments(id)
+  ]);
+  ST.adm = {academy, students, results, assignments};
+}
+const stuById = id => ST.adm.students.find(s => s.id === id);
+
+/* ---------- WhatsApp message builders ---------- */
+function reminderMsg(s){
+  return 'Assalam-o-Alaikum! Dear Parent,\n\nThis is a gentle reminder from ' + ST.adm.academy.name + ' that the ' + monthLabel() + ' fee of ' + s.name + ' (Roll No: ' + s.roll + ') is still pending.\n\nPending Fee: ' + pkr(s.fee) + '\n\nKindly clear the dues at your earliest convenience. If you have already paid, please ignore this message. JazakAllah Khair.';
+}
+function resultMsg(s, r){
+  const pc = pctOf(r);
+  return 'Assalam-o-Alaikum! Dear Parent,\n\nResult update from ' + ST.adm.academy.name + ':\n\nStudent: ' + s.name + ' (Roll No: ' + s.roll + ')\nSubject: ' + r.subject + ' — ' + r.title + '\nDate: ' + fmtDate(r.date) + '\nMarks: ' + num(r.obtained) + '/' + num(r.total) + ' (' + num(pc) + '%, Grade ' + gradeOf(pc) + ')\n\nKeep up the good work!';
+}
+function allResultsMsg(s){
+  const rs = ST.adm.results.filter(r => r.studentId === s.id).slice(0, 6);
+  const lines = rs.map(r => '• ' + r.subject + ' (' + r.title + '): ' + num(r.obtained) + '/' + num(r.total) + ' — ' + num(pctOf(r)) + '%, ' + gradeOf(pctOf(r))).join('\n');
+  const avg = rs.reduce((a, r) => a + pctOf(r), 0) / rs.length;
+  return 'Assalam-o-Alaikum! Dear Parent,\n\nLatest results of ' + s.name + ' (Roll No: ' + s.roll + ') from ' + ST.adm.academy.name + ':\n\n' + lines + '\n\nAverage: ' + num(avg) + '% (Grade ' + gradeOf(avg) + ')';
+}
+const waBtn = (href, label, cls = 'wa sm') => '<a class="btn ' + cls + '" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + icon('wa', 16) + label + '</a>';
+
+function adminView(){
+  if (!ST.adm) return '<div class="wrap"><div class="empty">Loading…</div></div>';
+  const a = ST.adm.academy;
+  const tabs = [['overview','Overview','grid'],['students','Students & Fees','users'],['results','Results','clip'],['assignments','Assignments','book'],['settings','Settings','sliders']];
+  return '<div class="wrap"><div class="adminhead"><div><h1>' + esc(a.name) + '</h1><p>' + esc(a.city ? a.city + ' · ' : '') + 'Academy code <b>' + esc(a.code) + '</b> · Billing month <b>' + monthLabel() + '</b></p></div>' +
+    '<div class="acts"><button class="btn ghost sm" data-action="open-login" data-switch="1">' + icon('switch', 16) + 'Switch academy</button><button class="btn ghost sm" data-action="nav-portal">' + icon('eye', 16) + 'Public portal</button></div></div>' +
+    '<div class="tabs" role="tablist">' + tabs.map(t => '<button class="tab ' + (ST.tab === t[0] ? 'on' : '') + '" role="tab" data-action="tab" data-tab="' + t[0] + '">' + icon(t[2], 16) + t[1].replace('&', '&amp;') + '</button>').join('') + '</div>' +
+    '<div class="mt2" id="tabBody">' + tabBody() + '</div></div>';
+}
+function tabBody(){
+  switch (ST.tab){
+    case 'students': return studentsTab();
+    case 'results': return resultsTab();
+    case 'assignments': return assignmentsTab();
+    case 'settings': return settingsTab();
+    default: return overviewTab();
+  }
+}
+
+/* ---------- Overview ---------- */
+function overviewTab(){
+  const {students, assignments} = ST.adm;
+  const paid = students.filter(s => s.feeStatus === 'Paid'), unpaid = students.filter(s => s.feeStatus !== 'Paid');
+  const collected = paid.reduce((a, s) => a + s.fee, 0), pending = unpaid.reduce((a, s) => a + s.fee, 0);
+  const totalFee = collected + pending, rate = totalFee ? Math.round(collected / totalFee * 100) : 0;
+  const active = assignments.filter(a => dueInfo(a.dueDate).diff >= 0);
+  const stat = (label, val, ic, tone, sub) => '<div class="card stat"><div class="lab"><span class="ico ' + tone + '">' + icon(ic, 18) + '</span>' + label + '</div><div class="val">' + val + '</div><div class="hint">' + sub + '</div></div>';
+
+  const groups = {};
+  students.forEach(s => { const k = s.className + ' · ' + s.section; (groups[k] = groups[k] || {c:0, t:0}); groups[k].t += s.fee; if (s.feeStatus === 'Paid') groups[k].c += s.fee; });
+  const cw = Object.keys(groups).sort().map(k => { const g = groups[k], pc = g.t ? Math.round(g.c / g.t * 100) : 0; return '<div class="row"><b>' + esc(k) + '</b><div class="prog"><i style="width:' + pc + '%"></i></div><span class="hint">' + pc + '%</span></div>'; }).join('');
+
+  const upcoming = active.slice(0, 5).map(a => { const d = dueInfo(a.dueDate); return '<div class="li"><div class="l"><b>' + esc(a.title) + '</b><span>' + esc(a.className) + ' · ' + esc(a.section) + '</span></div><div style="text-align:right">' + typeBadge(a.type) + '<div style="margin-top:4px">' + badge(d.label, d.cls) + '</div></div></div>'; }).join('');
+  const pendList = unpaid.slice(0, 5).map(s => '<div class="li"><div class="l"><b>' + esc(s.name) + '</b><span>' + esc(s.roll) + ' · ' + pkr(s.fee) + '</span></div>' + waBtn(waLink(s.phone, reminderMsg(s)), 'Remind') + '</div>').join('');
+
+  return '<div class="grid g4">' +
+    stat('Total Enrolled Students', students.length, 'users', 'indigo', paid.length + ' paid · ' + unpaid.length + ' unpaid') +
+    stat('Fees Collected This Month', '<small>PKR</small>' + collected.toLocaleString('en-US'), 'cash', 'emerald', rate + '% of expected ' + pkr(totalFee)) +
+    stat('Pending / Unpaid Fees', '<small>PKR</small>' + pending.toLocaleString('en-US'), 'clock', 'rose', unpaid.length + ' student' + (unpaid.length === 1 ? '' : 's') + ' awaiting payment') +
+    stat('Active Assignments / Quizzes', active.length, 'book', 'amber', (assignments.length - active.length) + ' past due date') + '</div>' +
+    '<div class="card pad mt"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3>Fee collection — ' + monthLabel() + '</h3><b>' + rate + '% collected</b></div><div class="prog"><i style="width:' + rate + '%"></i></div>' +
+      '<div class="hint" style="margin-top:8px">' + pkr(collected) + ' collected · ' + pkr(pending) + ' pending</div></div>' +
+    '<div class="grid g2 mt"><div class="card pad"><h3 style="margin-bottom:6px">Pending fees</h3>' + (pendList ? '<div class="list">' + pendList + '</div>' : emptyState('All fees collected', 'Great job! Every student has paid this month.', 'users')) + '</div>' +
+    '<div class="card pad"><h3 style="margin-bottom:6px">Upcoming deadlines</h3>' + (upcoming ? '<div class="list">' + upcoming + '</div>' : emptyState('No active assignments', 'Post homework, quizzes, viva or projects from the Assignments tab.', 'doc')) + '</div></div>' +
+    '<div class="card pad mt"><h3 style="margin-bottom:14px">Collection by class &amp; section</h3>' + (cw ? '<div class="cw">' + cw + '</div>' : emptyState('No students yet', 'Add your first student to see class-wise collection.', 'users')) + '</div>';
+}
+
+/* ---------- Students & Fees ---------- */
+function filteredStudents(){
+  const q = norm(ST.f.studentQ);
+  return ST.adm.students.filter(s => {
+    if (ST.f.fee === 'paid' && s.feeStatus !== 'Paid') return false;
+    if (ST.f.fee === 'unpaid' && s.feeStatus === 'Paid') return false;
+    return !q || [s.roll, s.name, s.father, s.className, s.section, s.phone].some(v => norm(v).includes(q));
+  });
+}
+function studentsTab(){
+  const all = ST.adm.students, pc = all.filter(s => s.feeStatus === 'Paid').length;
+  const pill = (k, label, n) => '<button class="pill ' + (ST.f.fee === k ? 'on' : '') + '" data-action="fee-filter" data-k="' + k + '">' + label + '<span class="n">' + n + '</span></button>';
+  return '<div class="toolbar"><div class="search">' + icon('search', 16) + '<input class="input" data-input="student-q" placeholder="Search by name, roll, class…" value="' + esc(ST.f.studentQ) + '" aria-label="Search students"></div>' +
+    '<div class="pills">' + pill('all', 'All', all.length) + pill('paid', 'Paid', pc) + pill('unpaid', 'Unpaid', all.length - pc) + '</div><span class="spacer"></span>' +
+    '<button class="btn primary" data-action="add-student">' + icon('plus') + 'Add Student</button></div>' +
+    '<div class="card tablewrap" id="stList">' + studentList() + '</div>';
+}
+function studentList(){
+  const list = filteredStudents();
+  if (!list.length) return emptyState(ST.adm.students.length ? 'No students match' : 'No students enrolled yet', ST.adm.students.length ? 'Try a different search or filter.' : 'Click "Add Student" to enroll your first student.', 'users');
+  return '<table class="tbl"><thead><tr><th>Student</th><th>Roll No</th><th>Class / Section</th><th>Monthly Fee</th><th>Fee Status</th><th>Actions</th></tr></thead><tbody>' +
+    list.map(s => {
+      const paid = s.feeStatus === 'Paid', has = ST.adm.results.some(r => r.studentId === s.id);
+      return '<tr><td data-label="Student"><div class="person"><b>' + esc(s.name) + '</b><span>S/O ' + esc(s.father) + '</span></div></td>' +
+        '<td data-label="Roll No"><b>' + esc(s.roll) + '</b></td>' +
+        '<td data-label="Class">' + esc(s.className) + ' · ' + esc(s.section) + '</td>' +
+        '<td data-label="Fee"><b>' + pkr(s.fee) + '</b></td>' +
+        '<td data-label="Status"><button class="badge ' + (paid ? 'emerald' : 'rose') + '" data-action="toggle-fee" data-id="' + esc(s.id) + '" title="Click to mark as ' + (paid ? 'Unpaid' : 'Paid') + '">' + (paid ? icon('check', 12) + 'PAID' : 'UNPAID') + '</button></td>' +
+        '<td class="acts-td"><div class="acts">' +
+          (paid ? '<button class="btn ghost sm" data-action="toggle-fee" data-id="' + esc(s.id) + '">Mark Unpaid</button>' : '<button class="btn ghost sm" data-action="toggle-fee" data-id="' + esc(s.id) + '">' + icon('check', 15) + 'Mark Paid</button>' + waBtn(waLink(s.phone, reminderMsg(s)), 'Send WhatsApp Reminder')) +
+          (has ? waBtn(waLink(s.phone, allResultsMsg(s)), 'Share Result on WhatsApp', 'wa sm') : '') +
+          '<button class="btn ghost sm icon" data-action="edit-student" data-id="' + esc(s.id) + '" aria-label="Edit ' + esc(s.name) + '" title="Edit">' + icon('edit', 16) + '</button>' +
+          '<button class="btn danger sm icon" data-action="delete-student" data-id="' + esc(s.id) + '" aria-label="Delete ' + esc(s.name) + '" title="Delete">' + icon('trash', 16) + '</button>' +
+        '</div></td></tr>';
+    }).join('') + '</tbody></table>';
+}
+function nextRoll(){
+  let best = null;
+  ST.adm.students.forEach(s => { const m = /^(.*?)(\d+)$/.exec(s.roll); if (m && (!best || +m[2] > best.n)) best = {p:m[1], n:+m[2], w:m[2].length}; });
+  return best ? best.p + String(best.n + 1).padStart(best.w, '0') : ST.adm.academy.code + '-101';
+}
+function studentFormModal(id){
+  const s = id ? stuById(id) : null;
+  const v = s || {roll:nextRoll(), name:'', father:'', className:'', section:'', phone:'', fee:'', feeStatus:'Unpaid'};
+  const classes = [...new Set(ST.adm.students.map(x => x.className))].map(c => '<option value="' + esc(c) + '">').join('');
+  const sections = [...new Set(ST.adm.students.map(x => x.section))].map(c => '<option value="' + esc(c) + '">').join('');
+  openModal('<div class="mh"><h3>' + (s ? 'Edit student' : 'Enroll new student') + '</h3><button class="btn ghost icon" data-action="close-modal" aria-label="Close">' + icon('x') + '</button></div>' +
+    '<form data-form="student" data-id="' + esc(id || '') + '"><div class="mb"><div class="formgrid" style="grid-template-columns:1fr 1fr">' +
+    '<div class="field"><label>Roll Number *</label><input class="input" name="roll" required value="' + esc(v.roll) + '"></div>' +
+    '<div class="field"><label>Student Name *</label><input class="input" name="name" required value="' + esc(v.name) + '" placeholder="Full name"></div>' +
+    '<div class="field"><label>Father\'s Name *</label><input class="input" name="father" required value="' + esc(v.father) + '"></div>' +
+    '<div class="field"><label>Parent WhatsApp Number *</label><input class="input" name="phone" required inputmode="tel" value="' + esc(v.phone) + '" placeholder="923001234567"><span class="hint">Country code first, no + or spaces.</span></div>' +
+    '<div class="field"><label>Class / Batch *</label><input class="input" name="className" list="dl-class" required value="' + esc(v.className) + '" placeholder="Class 9"><datalist id="dl-class">' + classes + '</datalist></div>' +
+    '<div class="field"><label>Section *</label><input class="input" name="section" list="dl-sec" required value="' + esc(v.section) + '" placeholder="A"><datalist id="dl-sec">' + sections + '</datalist></div>' +
+    '<div class="field"><label>Monthly Fee (PKR) *</label><input class="input" name="fee" type="number" min="0" step="50" required value="' + esc(v.fee) + '"></div>' +
+    '<div class="field"><label>Fee Status</label><select class="input" name="feeStatus"><option' + (v.feeStatus === 'Unpaid' ? ' selected' : '') + '>Unpaid</option><option' + (v.feeStatus === 'Paid' ? ' selected' : '') + '>Paid</option></select></div>' +
+    '</div></div><div class="mf"><button type="button" class="btn ghost" data-action="close-modal">Cancel</button><button class="btn primary" type="submit">' + (s ? 'Save changes' : 'Enroll student') + '</button></div></form>');
+}
+
+/* ---------- Results ---------- */
+function resultsTab(){
+  const {students} = ST.adm;
+  const opts = students.map(s => '<option value="' + esc(s.id) + '">' + esc(s.roll) + ' — ' + esc(s.name) + ' (' + esc(s.className) + '-' + esc(s.section) + ')</option>').join('');
+  const subjects = ['Mathematics','Physics','Chemistry','Biology','English','Urdu','Computer Science','Islamiat','Pakistan Studies','Science'].map(x => '<option value="' + x + '">').join('');
+  return '<div class="card pad"><h3 style="margin-bottom:14px">Upload test / exam result</h3>' + (students.length ?
+    '<form data-form="result"><div class="formgrid">' +
+    '<div class="field span2"><label>Student (by Roll No) *</label><select class="input" name="studentId" required><option value="">Select student…</option>' + opts + '</select></div>' +
+    '<div class="field"><label>Subject *</label><input class="input" name="subject" list="dl-subj" required placeholder="Mathematics"><datalist id="dl-subj">' + subjects + '</datalist></div>' +
+    '<div class="field span2"><label>Exam / Test Title *</label><input class="input" name="title" required placeholder="Monthly Test 2"></div>' +
+    '<div class="field"><label>Date *</label><input class="input" type="date" name="date" required value="' + isoDate(0) + '"></div>' +
+    '<div class="field"><label>Obtained Marks *</label><input class="input" type="number" name="obtained" min="0" step="0.5" required></div>' +
+    '<div class="field"><label>Total Marks *</label><input class="input" type="number" name="total" min="1" step="0.5" required value="100"></div>' +
+    '<div class="field" style="justify-content:flex-end"><button class="btn primary" type="submit">' + icon('plus') + 'Upload Result</button></div>' +
+    '</div></form>' : emptyState('Enroll students first', 'Add students in the Students & Fees tab to upload their results.', 'users')) + '</div>' +
+    '<div class="toolbar mt2"><h3>All results</h3><span class="spacer"></span><div class="search" style="position:relative;min-width:220px;max-width:340px;flex:1">' + icon('search', 16).replace('class="ic"', 'class="ic" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)"') +
+    '<input class="input" style="padding-left:38px" data-input="result-q" placeholder="Search student, subject…" value="' + esc(ST.f.resultQ) + '" aria-label="Search results"></div></div>' +
+    '<div class="card tablewrap" id="resList">' + resultList() + '</div>';
+}
+function resultList(){
+  const q = norm(ST.f.resultQ);
+  const list = ST.adm.results.filter(r => { const s = stuById(r.studentId); return s && (!q || [s.name, s.roll, r.subject, r.title].some(v => norm(v).includes(q))); });
+  if (!list.length) return emptyState(ST.adm.results.length ? 'No results match' : 'No results uploaded yet', ST.adm.results.length ? 'Try a different search.' : 'Uploaded marks will be listed here and show on the student portal.', 'doc');
+  return '<table class="tbl"><thead><tr><th>Date</th><th>Student</th><th>Subject / Test</th><th>Marks</th><th>%</th><th>Grade</th><th>Actions</th></tr></thead><tbody>' +
+    list.map(r => {
+      const s = stuById(r.studentId), pc = pctOf(r), tone = toneOf(pc);
+      return '<tr><td data-label="Date">' + fmtDate(r.date) + '</td><td data-label="Student"><div class="person"><b>' + esc(s.name) + '</b><span>' + esc(s.roll) + '</span></div></td>' +
+        '<td data-label="Test"><div class="person"><b>' + esc(r.subject) + '</b><span>' + esc(r.title) + '</span></div></td><td data-label="Marks"><b>' + num(r.obtained) + ' / ' + num(r.total) + '</b></td>' +
+        '<td data-label="%">' + num(pc) + '%</td><td data-label="Grade">' + badge(gradeOf(pc), tone) + '</td>' +
+        '<td class="acts-td"><div class="acts">' + waBtn(waLink(s.phone, resultMsg(s, r)), 'Share Result on WhatsApp') +
+        '<button class="btn danger sm icon" data-action="delete-result" data-id="' + esc(r.id) + '" aria-label="Delete result" title="Delete">' + icon('trash', 16) + '</button></div></td></tr>';
+    }).join('') + '</tbody></table>';
+}
+
+/* ---------- Assignments ---------- */
+function assignmentsTab(){
+  const combos = [], seen = {};
+  ST.adm.students.forEach(s => { const k = s.className + '|' + s.section; if (!seen[k]){ seen[k] = 1; combos.push(s); } });
+  combos.sort((a, b) => (a.className + a.section).localeCompare(b.className + b.section));
+  const f = ST.f.asgType, list = ST.adm.assignments.filter(a => f === 'All' || a.type === f);
+  const counts = t => t === 'All' ? ST.adm.assignments.length : ST.adm.assignments.filter(a => a.type === t).length;
+  const form = combos.length ?
+    '<form data-form="assignment"><div class="formgrid">' +
+    '<div class="field"><label>Class / Batch &amp; Section *</label><select class="input" name="combo" required><option value="">Select…</option>' + combos.map(s => '<option value="' + esc(s.className + '|' + s.section) + '">' + esc(s.className) + ' — Section ' + esc(s.section) + '</option>').join('') + '</select></div>' +
+    '<div class="field"><label>Type *</label><select class="input" name="type"><option>Homework</option><option>Quiz</option><option>Viva</option><option>Project</option></select></div>' +
+    '<div class="field"><label>Due Date *</label><input class="input" type="date" name="dueDate" required value="' + isoDate(3) + '"></div>' +
+    '<div class="field span3"><label>Title *</label><input class="input" name="title" required placeholder="Algebra Exercise 4.2"></div>' +
+    '<div class="field span3"><label>Description / Instructions *</label><textarea class="input" name="description" required placeholder="What should students do?"></textarea></div>' +
+    '<div class="field"><button class="btn primary" type="submit">' + icon('plus') + 'Post to Students</button></div></div></form>'
+    : emptyState('Enroll students first', 'Assignments are posted per class and section, so add students first.', 'users');
+  return '<div class="card pad"><h3 style="margin-bottom:14px">Post Homework, Quiz, Viva or Project</h3>' + form + '</div>' +
+    '<div class="toolbar mt2"><h3>Posted items</h3><span class="spacer"></span><div class="pills">' + ['All','Homework','Quiz','Viva','Project'].map(t => '<button class="pill ' + (f === t ? 'on' : '') + '" data-action="asg-filter" data-t="' + t + '">' + t + '<span class="n">' + counts(t) + '</span></button>').join('') + '</div></div>' +
+    (list.length ? '<div class="resgrid">' + list.map(a => { const d = dueInfo(a.dueDate); return '<div class="card asg"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center">' + typeBadge(a.type) + badge(d.label, d.cls) + '</div><h4>' + esc(a.title) + '</h4><p>' + esc(a.description) + '</p><div class="meta"><span>' + esc(a.className) + ' · Section ' + esc(a.section) + ' · Due ' + fmtDate(a.dueDate) + '</span><button class="btn danger sm" data-action="delete-assignment" data-id="' + esc(a.id) + '">' + icon('trash', 15) + 'Delete</button></div></div>'; }).join('') + '</div>'
+      : '<div class="card">' + emptyState('Nothing posted', f === 'All' ? 'Posted items appear here and on the matching students\' portal.' : 'No ' + f + ' items yet.', 'doc') + '</div>');
+}
+
+/* ---------- Settings ---------- */
+function settingsTab(){
+  const a = ST.adm.academy;
+  return '<div class="grid g2"><div class="card pad"><h3 style="margin-bottom:12px">Academy</h3><div class="list">' +
+    '<div class="li"><span class="hint">Name</span><b>' + esc(a.name) + '</b></div><div class="li"><span class="hint">Academy code (share with parents)</span><b>' + esc(a.code) + '</b></div><div class="li"><span class="hint">City</span><b>' + esc(a.city || '—') + '</b></div></div>' +
+    '<div style="margin-top:18px"><h4 style="margin-bottom:6px">Billing</h4><p class="hint" style="margin:0 0 10px">At the start of each month, mark every student as Unpaid so fee tracking starts fresh.</p><button class="btn ghost" data-action="new-month">' + icon('refresh', 16) + 'Start new billing month</button></div></div>' +
+    '<div class="card pad"><h3 style="margin-bottom:12px">Change admin password</h3><form data-form="password"><div class="grid">' +
+    '<div class="field"><label>Current password</label><input class="input" type="password" name="oldPw" required autocomplete="current-password"></div>' +
+    '<div class="field"><label>New password (min 6 characters)</label><input class="input" type="password" name="newPw" required minlength="6" autocomplete="new-password"></div>' +
+    '<div><button class="btn primary" type="submit">' + icon('lock', 16) + 'Update password</button></div></div></form></div></div>' +
+    '<div class="card pad mt" style="border-color:var(--rose-line)"><h3 style="margin-bottom:6px">Reset demo data</h3><p class="hint" style="margin:0 0 12px">Restores the two sample academies with their students, fees, results and assignments. Academies you registered and all changes you made will be removed from this browser.</p><button class="btn danger" data-action="reset-demo">' + icon('refresh', 16) + 'Reset Demo Data</button></div>' +
+    '<div class="card pad mt"><h3 style="margin-bottom:6px">Storage</h3><p class="hint" style="margin:0">Data is saved in this browser with localStorage. For real paying academies, move to Supabase (see the README) so data is shared across devices and protected by Row Level Security.</p></div>';
+}
+
+/* ==========================================================================
+   9. LOGIN / REGISTER MODAL
+   ========================================================================== */
+function loginModal(){
+  const mode = ST.loginMode;
+  const opts = ST.academies.map(a => '<option value="' + esc(a.id) + '"' + ((Auth.academyId || ST.portal.academyId) === a.id ? ' selected' : '') + '>' + esc(a.name) + '</option>').join('');
+  const body = mode === 'login' ?
+    '<form data-form="login"><div class="grid"><div class="demo"><b>Demo login:</b> Bright Future Academy / <code>admin123</code> &nbsp;·&nbsp; Al-Noor Coaching Center / <code>noor123</code></div>' +
+    '<div class="field"><label>Academy</label><select class="input" name="academyId" required>' + opts + '</select></div>' +
+    '<div class="field"><label>Admin password</label><input class="input" type="password" name="password" required autocomplete="current-password" placeholder="Enter password" value="' + (ST.academies.find(a => a.id === (Auth.academyId || ST.portal.academyId)) ? '' : '') + '"></div>' +
+    '<button class="btn primary" type="submit">' + icon('lock', 16) + 'Sign in to dashboard</button></div></form>' :
+    '<form data-form="register"><div class="grid">' +
+    '<div class="field"><label>Academy name *</label><input class="input" name="name" required placeholder="e.g. Star Coaching Academy"></div>' +
+    '<div class="formgrid" style="grid-template-columns:1fr 1fr"><div class="field"><label>Academy code *</label><input class="input" name="code" required maxlength="8" placeholder="STAR" style="text-transform:uppercase"></div>' +
+    '<div class="field"><label>City</label><input class="input" name="city" placeholder="Islamabad"></div></div>' +
+    '<div class="field"><label>Admin password * (min 6)</label><input class="input" type="password" name="password" required minlength="6" autocomplete="new-password"></div>' +
+    '<button class="btn primary" type="submit">' + icon('plus', 16) + 'Create academy &amp; sign in</button></div></form>';
+  openModal('<div class="mh"><h3>Staff / Academy Login</h3><button class="btn ghost icon" data-action="close-modal" aria-label="Close">' + icon('x') + '</button></div>' +
+    '<div class="mb"><div class="seg"><button class="' + (mode === 'login' ? 'on' : '') + '" data-action="login-mode" data-m="login">Sign in</button><button class="' + (mode === 'register' ? 'on' : '') + '" data-action="login-mode" data-m="register">Register academy</button></div>' + body + '</div>');
+}
+async function afterLogin(msg){
+  await loadAdmin();
+  ST.academies = await DataService.listAcademiesPublic();
+  closeModal(); ST.route = 'admin'; ST.tab = 'overview';
+  ST.f = {fee:'all', studentQ:'', resultQ:'', asgType:'All'};
+  render(); window.scrollTo({top:0}); toast(msg);
+}
+
+/* ==========================================================================
+   10. RENDER + EVENTS
+   ========================================================================== */
+function render(){
+  renderTopbar();
+  if (ST.route === 'admin' && Auth.isAdminAuthenticated === true) $('#view').innerHTML = adminView();
+  else { ST.route = 'portal'; $('#view').innerHTML = portalView(); }
+}
+async function reloadAdmin(){ await loadAdmin(); render(); }
+function refreshTab(){ const el = $('#tabBody'); if (el) el.innerHTML = tabBody(); }
+
+async function handleAction(el){
+  const a = el.dataset.action, id = el.dataset.id;
+  const AC = Auth.academyId;
+  switch (a){
+    case 'overlay': return; // handled separately
+    case 'nav-portal': ST.route = 'portal'; render(); window.scrollTo({top:0}); return;
+    case 'nav-admin': if (Auth.isAdminAuthenticated){ ST.route = 'admin'; render(); window.scrollTo({top:0}); } return;
+    case 'open-login': ST.loginMode = 'login'; loginModal(); return;
+    case 'login-mode': ST.loginMode = el.dataset.m; loginModal(); return;
+    case 'close-modal': closeModal(); return;
+    case 'confirm-yes': { const r = ST.confirmResolve; ST.confirmResolve = null; ST.modal = null; $('#modalRoot').innerHTML = ''; if (r) r(true); return; }
+    case 'confirm-no': closeModal(); return;
+    case 'logout': DataService.logout(); ST.adm = null; ST.route = 'portal'; render(); window.scrollTo({top:0}); toast('Signed out successfully.', 'info'); return;
+    case 'sample': ST.portal.roll = el.dataset.roll; ST.portal.code = ''; await doPortalSearch(); return;
+    case 'portal-type': ST.portal.typeFilter = el.dataset.type; $('#portalResult').innerHTML = portalResult(); return;
+    case 'tab': ST.tab = el.dataset.tab; render(); return;
+    case 'fee-filter': ST.f.fee = el.dataset.k; refreshTab(); return;
+    case 'asg-filter': ST.f.asgType = el.dataset.t; refreshTab(); return;
+    case 'add-student': studentFormModal(null); return;
+    case 'edit-student': studentFormModal(id); return;
+    case 'toggle-fee': { const s = await DataService.toggleFee(AC, id); await reloadAdmin(); toast(s.name + ' marked as ' + s.feeStatus.toUpperCase() + '.', s.feeStatus === 'Paid' ? 'success' : 'info'); return; }
+    case 'delete-student': { const s = stuById(id); if (await confirmDialog({title:'Delete student?', message:'This permanently removes ' + s.name + ' (' + s.roll + ') and all of their results. This cannot be undone.'})){ await DataService.deleteStudent(AC, id); await reloadAdmin(); toast(s.name + ' was deleted.'); } return; }
+    case 'delete-result': { if (await confirmDialog({title:'Delete this result?', message:'The marks will also disappear from the student portal.'})){ await DataService.deleteResult(AC, id); await reloadAdmin(); toast('Result deleted.'); } return; }
+    case 'delete-assignment': { if (await confirmDialog({title:'Delete this item?', message:'Students will no longer see it on the portal.'})){ await DataService.deleteAssignment(AC, id); await reloadAdmin(); toast('Assignment deleted.'); } return; }
+    case 'new-month': { if (await confirmDialog({title:'Start new billing month?', message:'Every student will be marked as Unpaid for ' + monthLabel() + '.', confirmLabel:'Start new month'})){ const n = await DataService.startNewMonth(AC); await reloadAdmin(); toast(n + ' students reset to Unpaid.', 'info'); } return; }
+    case 'reset-demo': {
+      if (await confirmDialog({title:'Reset all demo data?', message:'All changes and any academies you created will be replaced by the original sample data.', confirmLabel:'Reset demo data'})){
+        const r = await DataService.resetDemoData(AC);
+        ST.academies = await DataService.listAcademiesPublic();
+        ST.portal.academyId = ST.academies[0].id; ST.portal.result = null; await refreshSamples();
+        if (r.loggedOut){ ST.adm = null; ST.route = 'portal'; render(); } else await reloadAdmin();
+        toast('Demo data restored.');
+      } return;
+    }
+  }
+}
+
+document.addEventListener('click', async e => {
+  const ov = e.target.closest('.overlay');
+  if (ov && e.target === ov){ closeModal(); return; }
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  try{ await handleAction(el); }catch(err){ toast(err.message || 'Something went wrong.', 'error'); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && ST.modal) closeModal(); });
+
+document.addEventListener('input', e => {
+  const t = e.target, k = t.dataset && t.dataset.input;
+  if (!k) return;
+  if (k === 'portal-code') ST.portal.code = t.value;
+  else if (k === 'portal-roll') ST.portal.roll = t.value;
+  else if (k === 'student-q'){ ST.f.studentQ = t.value; $('#stList').innerHTML = studentList(); }
+  else if (k === 'result-q'){ ST.f.resultQ = t.value; $('#resList').innerHTML = resultList(); }
+});
+document.addEventListener('change', async e => {
+  if (e.target.dataset && e.target.dataset.input === 'portal-academy'){
+    ST.portal.academyId = e.target.value; ST.portal.code = ''; ST.portal.result = null; ST.portal.error = '';
+    await refreshSamples(); render();
+  }
+});
+
+document.addEventListener('submit', async e => {
+  const form = e.target.closest('form[data-form]');
+  if (!form) return;
+  e.preventDefault();
+  const kind = form.dataset.form, fd = Object.fromEntries(new FormData(form).entries()), AC = Auth.academyId;
+  try{
+    switch (kind){
+      case 'portal': await doPortalSearch(); break;
+      case 'login': { const a = await DataService.login(fd.academyId, fd.password); await afterLogin('Welcome back — signed in to ' + a.name + '.'); break; }
+      case 'register': { const a = await DataService.registerAcademy(fd); await afterLogin(a.name + ' created. You are signed in.'); break; }
+      case 'student': {
+        const id = form.dataset.id;
+        if (id){ await DataService.updateStudent(AC, id, fd); closeModal(); await reloadAdmin(); toast('Student updated.'); }
+        else { const s = await DataService.addStudent(AC, fd); closeModal(); await reloadAdmin(); toast(s.name + ' enrolled as ' + s.roll + '.'); }
+        break;
+      }
+      case 'result': { await DataService.addResult(AC, fd); await reloadAdmin(); toast('Result uploaded. It is now visible on the student portal.'); break; }
+      case 'assignment': {
+        const [className, section] = String(fd.combo || '').split('|');
+        await DataService.addAssignment(AC, {className, section, type:fd.type, title:fd.title, description:fd.description, dueDate:fd.dueDate});
+        await reloadAdmin(); toast(fd.type + ' posted for ' + className + ' · ' + section + '.'); break;
+      }
+      case 'password': { await DataService.changePassword(AC, fd.oldPw, fd.newPw); form.reset(); toast('Password updated.'); break; }
+    }
+  }catch(err){ toast(err.message || 'Something went wrong.', 'error'); }
+});
+
+/* ==========================================================================
+   11. BOOT
+   ========================================================================== */
+(async function boot(){
+  await DataService.init();
+  ST.academies = await DataService.listAcademiesPublic();
+  ST.portal.academyId = ST.academies.length ? ST.academies[0].id : null;
+  await refreshSamples();
+  render();
+})();
+
+})();
+</script>
+</body>
+</html>
